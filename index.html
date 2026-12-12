@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NodeBook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby site with a small-business side, friendly and practical
+   IDEA a ham radio callbook crossed with QSL cards: every listing is a card you'd mail to another operator
+   PICTURE layered Southern Tier hills at dusk with nodes on the ridgelines, linked by signal arcs, one solar node glowing
+   COLOUR white ground, cobalt #1d3bd6 dominant, signal orange #ff5a1f accent, deep ink #0c1230
+   TYPE Archivo 800 display + Archivo text
+   LAYOUT laptop: nav, full-bleed cobalt scene with title in its quiet upper-left; directory of cards in a grid; join form in one column beside how-it-works; services band; footer. phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f24);--ink:light-dark(#0c1230,#eef1ff);--soft:light-dark(#4a5175,#a9b0d6);--line:light-dark(#d9ddf0,#25305c);--card:light-dark(#ffffff,#111a3a);--tint:light-dark(#eef1ff,#0f1736);--blue:#1d3bd6;--blue2:light-dark(#1d3bd6,#7d92ff);--org:#ff5a1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue2)}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-right:auto}
+nav a.l{color:var(--ink);text-decoration:none;font-weight:500;padding:8px 2px}
+nav a.l:hover{color:var(--blue2)}
+.hero{position:relative;background:#14249a;color:#fff;overflow:hidden;min-height:clamp(440px,62vw,600px)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .copy{position:relative;max-width:1240px;margin:0 auto;padding:clamp(32px,5vw,64px) max(5vw,16px)}
+.hero h1{font-size:clamp(36px,5.4vw,58px);line-height:1.04;letter-spacing:-.025em;margin:0 0 14px;max-width:11em;text-wrap:balance;font-weight:800}
+.hero p{font-size:18px;max-width:30em;margin:0 0 24px;color:#dfe4ff}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font:600 16px Archivo,sans-serif;border:2px solid transparent;cursor:pointer;text-decoration:none}
+.btn.o{background:var(--org);color:#fff}
+.btn.o:hover{background:#e84a12}
+.btn.w{border-color:#fff;color:#fff;background:transparent}
+.btn.b{background:var(--blue);color:#fff}
+.btn.g{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+h2{font-size:clamp(30px,3.6vw,42px);line-height:1.06;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lead{color:var(--soft);max-width:40em;margin:0 0 24px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+input,select,textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+.bar input{flex:1 1 260px;width:auto}.bar select{flex:0 1 200px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.qsl{background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.qsl .top{background:var(--blue);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.qsl .sn{font-size:34px;font-weight:800;letter-spacing:.02em;line-height:1}
+.qsl .id{font-size:13px;color:#cdd5ff;white-space:nowrap}
+.qsl .body{padding:14px 16px 16px;display:grid;gap:8px}
+.qsl .ln{font-weight:700;font-size:18px;line-height:1.2}
+.qsl dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}
+.qsl dt{color:var(--soft)}.qsl dd{margin:0}
+.qsl .bio{font-size:15px;margin:2px 0 0}
+.tag{display:inline-block;background:var(--org);color:#fff;border-radius:999px;font-size:13px;font-weight:600;padding:2px 10px;justify-self:start}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--soft)}
+.note{font-size:14px;color:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tintb{background:var(--tint)}
+form.f{display:grid;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--soft);font-size:13px}
+.status{font-size:15px;min-height:1.5em;font-weight:600}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:18px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:18px}
+.steps b{display:block;font-size:17px}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:28px}
+.svc div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:20px}
+.svc h3{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+.svc p{margin:0;color:var(--soft)}
+footer{background:#0c1230;color:#cdd3f5}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer b{color:#fff}
+.chhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--blue);color:#fff;border-radius:14px;padding:14px}
+.stats b{display:block;font-size:clamp(30px,4vw,44px);line-height:1;font-weight:800}
+.stats span{font-size:14px;color:#d6dcff}
+.cov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.county{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.county h3{margin:0;padding:12px 16px;font-size:18px;background:var(--tint);display:flex;justify-content:space-between;gap:8px}
+.county h3 span{font-weight:500;color:var(--soft);font-size:14px;white-space:nowrap}
+.town{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 16px;border-top:1px solid var(--line)}
+.dots{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:14px;font-weight:600}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--blue2);display:inline-block}
+.need{color:var(--org);font-size:14px;font-weight:600;white-space:nowrap}
+.panel{background:var(--tint);border-radius:16px;padding:clamp(18px,3vw,26px)}
+.panel h3{margin:0 0 10px;font-size:22px;letter-spacing:-.01em}
+.panel.host{background:#14249a;color:#fff}
+.panel.host .btn.g{border-color:#fff;color:#fff}
+.kv{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.kv li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kv span{color:var(--soft)}
+.chgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.chcard{display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px}
+.chcard b{font-size:clamp(26px,3vw,34px);line-height:1.05;letter-spacing:-.02em}
+.chcard span{color:var(--soft)}.chcard .tag{color:#fff;justify-self:start}
+.chcard .go{color:var(--blue2);font-weight:700}
+.chcard:hover{border-color:var(--blue2)}
+.chcard.open{background:var(--tint);border-style:dashed}
+@media(max-width:700px){.chgrid{grid-template-columns:1fr}}
+@media(max-width:860px){.chhead{grid-template-columns:1fr}.cov{grid-template-columns:1fr}
+.split{grid-template-columns:1fr}.svc{grid-template-columns:1fr}}
+@media(max-width:600px){.row2{grid-template-columns:1fr}.hero{min-height:560px}nav a.l{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes p{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}}
+.cxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.cxcard{background:var(--tint);border-radius:14px;padding:16px;display:grid;gap:6px;align-content:start}
+.cxcard b{font-size:19px}.cxcard p{margin:0;color:var(--soft);font-size:15px}
+.cxb{justify-self:start;display:inline-block;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px;color:#fff}
+.cxb.rf{background:#0f7a4a}.cxb.mq{background:#6b3fd6}.cxb.both{background:#1d3bd6}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:860px){.cxgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="6" cy="20" r="4" fill="#1d3bd6"/><circle cx="22" cy="20" r="4" fill="#1d3bd6"/><circle cx="14" cy="7" r="4" fill="#ff5a1f"/><path d="M6 20L14 7L22 20Z" fill="none" stroke="#1d3bd6" stroke-width="2"/></svg>NodeBook</a>
+  <a class="l" href="#chapters">Chapters</a><a class="l" href="#directory">Directory</a><a class="l" href="#join">List your node</a><a class="l" href="#setup">Start a chapter</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14249a"/><stop offset="1" stop-color="#3a52e8"/></linearGradient>
+      <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3fc4"/><stop offset="1" stop-color="#1c2c9c"/></linearGradient>
+      <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2788"/><stop offset="1" stop-color="#121c66"/></linearGradient>
+      <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1650"/><stop offset="1" stop-color="#0a0f36"/></linearGradient>
+      <g id="node"><circle r="22" fill="#ff5a1f" opacity=".18" class="pulse"/><circle r="9" fill="#ff5a1f"/><circle r="4" fill="#fff"/></g>
+    </defs>
+    <rect width="1440" height="620" fill="url(#sky)"/>
+    <circle cx="1180" cy="150" r="60" fill="#ffb08f" opacity=".9"/>
+    <path d="M0 400 C180 330 300 360 460 320 C620 280 760 340 900 300 C1060 255 1240 310 1440 270 L1440 620 L0 620Z" fill="url(#h1)"/>
+    <path d="M0 470 C160 420 320 450 480 410 C650 368 820 430 980 395 C1140 360 1300 410 1440 380 L1440 620 L0 620Z" fill="url(#h2)"/>
+    <path d="M0 540 C220 500 420 530 640 498 C860 466 1060 520 1260 490 C1340 478 1400 485 1440 480 L1440 620 L0 620Z" fill="url(#h3)"/>
+    <g fill="none" stroke="#ffd2c0" stroke-width="2" stroke-dasharray="6 8" opacity=".75">
+      <path d="M460 320 Q680 220 900 300"/><path d="M900 300 Q1100 200 1250 292"/><path d="M640 498 Q560 410 480 410"/><path d="M640 498 Q790 380 900 300"/><path d="M980 395 Q1120 360 1250 292"/>
+    </g>
+    <use href="#node" x="460" y="320"/><use href="#node" x="900" y="300"/><use href="#node" x="1250" y="292"/><use href="#node" x="480" y="410"/><use href="#node" x="980" y="395"/>
+    <g transform="translate(640 498)"><rect x="-26" y="-58" width="52" height="34" rx="3" fill="#0b1440" stroke="#9fb0ff" stroke-width="2" transform="skewX(-12)"/><path d="M-20 -50h40M-22 -42h40M-24 -34h40" stroke="#4b63e6" stroke-width="2"/><rect x="-2" y="-24" width="4" height="24" fill="#9fb0ff"/><use href="#node" y="0"/></g>
+  </svg>
+  <div class="copy">
+    <h1>The callbook for the mesh.</h1>
+    <p>Look up who's on Meshtastic near you, list your own node, and get help setting up. Local chapters build the network where they live.</p>
+    <div class="btns"><a class="btn o" href="#directory">Browse the directory</a><a class="btn w" href="#join">List your node</a></div>
+  </div>
+</header>
+
+<section class="band" id="chapters"><div class="wrap">
+  <h2>Chapters</h2>
+  <p class="lead">NodeBook is the directory. Chapters are the local crews who build the mesh where they live, help people set up, and put nodes on the hilltops.</p>
+  <div class="chgrid">
+    <a class="chcard" href="https://tricountymesh.com"><span class="tag">Chapter 1</span><b>Tri-County Mesh</b><span>Delaware, Chenango and Otsego counties, New York. Coverage board, device setup and solar node installs.</span><span class="go">Visit Tri-County Mesh</span></a>
+    <a class="chcard open" href="#setup"><b>Start a chapter</b><span>Want to build the mesh in your county? We'll help you get your chapter page and directory going.</span><span class="go">Tell us about your area</span></a>
+  </div>
+</div></section>
+
+<section class="band" id="directory"><div class="wrap">
+  <h2>Node directory</h2>
+  <p class="lead">Every listing is added by the person who runs it. Search by name, short name, node ID or town.</p>
+  <div class="cxgrid">
+    <div class="cxcard"><span class="cxb rf">Off-grid</span><b>RF only</b><p>Messages travel by radio, device to device. No internet anywhere in the path. This is the mesh that keeps working when the power and cell towers are down.</p></div>
+    <div class="cxcard"><span class="cxb mq">MQTT</span><b>Internet-linked</b><p>A node with Wi-Fi or a phone connection relays mesh traffic over the internet using MQTT, so you can reach people far outside radio range. In the app these show as "via MQTT."</p></div>
+    <div class="cxcard"><span class="cxb both">Both</span><b>Gateways</b><p>On the radio mesh and bridged to MQTT. Handy, but turn on encryption and approximate location, since MQTT traffic can be seen beyond your area.</p></div>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search names, IDs or towns" aria-label="Search the directory">
+    <select id="hw" aria-label="Filter by hardware"><option value="">All hardware</option></select>
+    <select id="cx" aria-label="Filter by connection"><option value="">Off-grid and MQTT</option><option value="rf">Off-grid (RF only)</option><option value="mqtt">MQTT (internet-linked)</option></select>
+  </div>
+  <div id="list" class="grid" aria-live="polite"></div>
+  <p class="note" id="dbnote"></p>
+</div></section>
+
+<section class="band tintb" id="join"><div class="wrap split">
+  <div>
+    <h2>List your node</h2>
+    <p class="lead">One listing per person. Sign in with your email, then edit or remove your listing any time.</p>
+    <div id="authbox" class="f" style="margin-bottom:16px">
+      <div id="signedout">
+        <label>Your email<input id="a_email" type="email" placeholder="you@example.com" autocomplete="email"><small>We'll email you a sign-in link. No password needed. Your email is never shown on the site.</small></label>
+        <div class="btns"><button class="btn b" type="button" id="a_send">Email me a sign-in link</button></div>
+      </div>
+      <div id="signedin" hidden><b>Signed in</b> <span id="a_who" class="note"></span> <button class="btn g" type="button" id="a_out">Sign out</button></div>
+      <div class="status" id="ast" role="status"></div>
+    </div>
+    <form class="f" id="jf">
+      <div class="row2">
+        <label>Long name<input id="f_ln" maxlength="39" required placeholder="Technically Chelsea"><small>Up to 39 characters, the same as in your Meshtastic app</small></label>
+        <label>Short name<input id="f_sn" maxlength="4" required placeholder="TCHL" style="text-transform:uppercase"><small>Up to 4</small></label>
+      </div>
+      <label>Node ID<input id="f_id" placeholder="!a3f9c21b" pattern="!?[0-9a-fA-F]{8}"><small>Optional. Found under your node's info in the app</small></label>
+      <div class="row2">
+        <label>Hardware<input id="f_hw" list="hwlist" placeholder="LILYGO T-Deck Plus"></label>
+        <label>Role<select id="f_role"><option>Client</option><option>Client mute</option><option>Router</option><option>Repeater</option><option>Tracker</option><option>Sensor</option></select></label>
+      </div>
+      <label>How you connect<select id="f_cx"><option value="rf">Off-grid (RF only)</option><option value="mqtt">MQTT (internet-linked)</option><option value="both">Both: radio plus MQTT gateway</option></select><small>Off-grid means radio only, no internet</small></label>
+      <div class="row2">
+        <label id="otherwrap">Town and state<input id="f_area" placeholder="Sidney, NY"><small>Town only. Never your street address</small></label>
+        <label>Chapter<select id="f_town"></select><small>Optional</small></label>
+      </div>
+      <label>About<textarea id="f_bio" rows="3" maxlength="280" placeholder="New to the mesh. Say hi on LongFast."></textarea></label>
+      <label>Link<input id="f_url" type="url" placeholder="https://"><small>Optional. Your page or social profile</small></label>
+      <div class="btns"><button class="btn b" type="submit" id="save">Save listing</button><button class="btn g" type="button" id="del" hidden>Remove my listing</button></div>
+      <div class="status" id="jst" role="status"></div>
+    </form>
+    <datalist id="hwlist"><option>LILYGO T-Deck Plus</option><option>LILYGO T-Deck</option><option>LILYGO T-Echo</option><option>Heltec V3</option><option>Heltec V4</option><option>RAK WisBlock</option><option>RAK WisMesh Pocket</option><option>SenseCAP Solar Node P1-Pro</option><option>SenseCAP T1000-E</option><option>Station G2</option></datalist>
+  </div>
+  <div>
+    <h2>New to the mesh?</h2>
+    <p class="lead">Meshtastic sends text messages over license-free LoRa radio. No cell service, no Wi-Fi, no monthly bill.</p>
+    <ol class="steps">
+      <li><div><b>Get a 915 MHz device</b>In the US, buy the 915 MHz version. 868 MHz is for Europe.</div></li>
+      <li><div><b>Set your region to US</b>Open the Meshtastic app, pair over Bluetooth, and pick "US" under LoRa settings.</div></li>
+      <li><div><b>Name your node</b>A long name people can find you by, and a 4-character short name for maps.</div></li>
+      <li><div><b>List it here</b>So neighbors know who's out there, and say hi on the default channel.</div></li>
+    </ol>
+    <p class="note" style="margin-top:22px">Privacy: your device can share its GPS position on the mesh. Turn on position precision limits in the app if you run a node at home.</p>
+  </div>
+</div></section>
+
+<section class="band" id="setup"><div class="wrap split">
+  <div>
+    <h2>Start a chapter</h2>
+    <p class="lead">Chapters run their own local group and services. NodeBook gives them a home: a chapter page, a spot in the directory, and a coverage board for their towns.</p>
+    <p class="note">Looking for setup help in upstate New York? <a href="https://tricountymesh.com">Tri-County Mesh</a> handles that.</p>
+  </div>
+  <form class="f" id="rf">
+    <div class="row2"><label>Your name or handle<input id="r_name" required></label><label>Area<input id="r_town" placeholder="County and state"></label></div>
+    <label>Best way to reach you<input id="r_contact" required placeholder="Phone or email"></label>
+    <label>About your area<select id="r_need"><option>I want to start a chapter</option><option>There's already a group here</option><option>Just curious</option></select></label>
+    <label>Anything else<textarea id="r_msg" rows="3" maxlength="600"></textarea></label>
+    <div class="btns"><button class="btn o" type="submit">Send</button></div>
+    <div class="status" id="rst" role="status"></div>
+  </form>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><b>NodeBook</b><br>The callbook for the mesh. Started in Sidney, NY.</div>
+  <div>Meshtastic® is a registered trademark of Meshtastic LLC. NodeBook is an independent community project.</div>
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=window.NB_CONFIG||{};
+let nodes=[],sb=null,uid=null;
+const listEl=$('#list'),note=$('#dbnote');
+const COUNTIES=[
+  {name:'Delaware',towns:['Sidney','Walton','Delhi','Franklin','Hancock','Stamford','Margaretville','Downsville']},
+  {name:'Chenango',towns:['Norwich','Bainbridge','Afton','Oxford','Greene','Sherburne','New Berlin']},
+  {name:'Otsego',towns:['Oneonta','Unadilla','Otego','Cooperstown','Gilbertsville','Worcester','Richfield Springs']}
+];
+const ALL=COUNTIES.flatMap(c=>c.towns);
+const townOf=n=>{if(n.chapter&&ALL.includes(n.chapter))return n.chapter;const a=String(n.area||'').toLowerCase();return ALL.find(t=>a.startsWith(t.toLowerCase()))||''};
+$('#f_town').innerHTML='<option value="">None</option><option value="Tri-County Mesh">Tri-County Mesh</option>';
+
+function coverage(){if(!$('#cov'))return;
+  const count={};for(const n of nodes){const t=townOf(n);if(t)count[t]=(count[t]||0)+1}
+  const covered=ALL.filter(t=>count[t]).length,local=Object.values(count).reduce((a,b)=>a+b,0);
+  $('#st_towns').textContent=covered;$('#st_nodes').textContent=local;$('#st_need').textContent=ALL.length-covered;
+  $('#cov').innerHTML=COUNTIES.map(c=>{const n=c.towns.reduce((a,t)=>a+(count[t]||0),0);
+    return `<div class="county"><h3>${c.name} County<span>${n} node${n===1?'':'s'}</span></h3>${c.towns.map(t=>{const k=count[t]||0;
+      return `<div class="town"><span>${t}</span>${k?`<span class="dots">${'<i></i>'.repeat(Math.min(k,5))}${k>5?' +'+(k-5):''}&nbsp;${k}</span>`:'<span class="need">Needs a node</span>'}</div>`}).join('')}</div>`}).join('');
+}
+coverage();
+const CX={rf:['Off-grid','rf'],mqtt:['MQTT','mq'],both:['Off-grid + MQTT','both']};
+const cxBadge=c=>CX[c]?`<span class="cxb ${CX[c][1]}">${CX[c][0]}</span>`:'';
+function card(n){
+  const url=String(n.url||'');const link=url.startsWith('https://')?`<a href="${esc(url)}" rel="noopener">Profile link</a>`:'';
+  return `<article class="qsl"><div class="top"><span class="sn">${esc(n.short||'????')}</span><span class="id">${esc(n.nodeId||'')}</span></div>
+  <div class="body"><div class="ln">${esc(n.long)}</div><div class="tags">${n.role?`<span class="tag">${esc(n.role)}</span>`:''}${cxBadge(n.cx)}</div>
+  <dl>${n.hw?`<dt>Hardware</dt><dd>${esc(n.hw)}</dd>`:''}${n.area?`<dt>Area</dt><dd>${esc(n.area)}</dd>`:''}${n.chapter?`<dt>Chapter</dt><dd>${esc(n.chapter)}</dd>`:''}</dl>
+  ${n.bio?`<p class="bio">${esc(n.bio)}</p>`:''}${link}</div></article>`;
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),hw=$('#hw').value,cx=$('#cx').value;
+  const rows=nodes.filter(n=>(!hw||n.hw===hw)&&(!cx||n.cx===cx||n.cx==='both')&&(!q||[n.long,n.short,n.nodeId,n.area,n.hw].join(' ').toLowerCase().includes(q)));
+  if(!nodes.length){listEl.innerHTML=`<div class="empty" style="grid-column:1/-1">No nodes listed yet. <a href="#join">Be the first.</a></div>`;return}
+  listEl.innerHTML=rows.length?rows.map(card).join(''):`<div class="empty" style="grid-column:1/-1">No matches. Try a shorter search.</div>`;
+}
+function fillHw(){const cur=$('#hw').value,set=[...new Set(nodes.map(n=>n.hw).filter(Boolean))].sort();
+  $('#hw').innerHTML='<option value="">All hardware</option>'+set.map(h=>`<option>${esc(h)}</option>`).join('');$('#hw').value=set.includes(cur)?cur:''}
+$('#q').addEventListener('input',render);$('#cx').addEventListener('change',render);$('#hw').addEventListener('change',render);
+listEl.innerHTML='<div class="empty" style="grid-column:1/-1">Loading the directory…</div>';
+
+const fromRow=r=>({_id:r.owner,long:r.long_name,short:r.short_name,nodeId:r.node_id,hw:r.hw,role:r.role,cx:r.cx,chapter:r.chapter,area:r.area,bio:r.bio,url:r.url});
+function fillForm(n){
+  $('#f_ln').value=n.long||'';$('#f_sn').value=n.short||'';$('#f_id').value=n.nodeId||'';$('#f_hw').value=n.hw||'';
+  $('#f_role').value=n.role||'Client';$('#f_cx').value=n.cx||'rf';$('#f_town').value=n.chapter||'';$('#f_area').value=n.area||'';$('#f_bio').value=n.bio||'';$('#f_url').value=n.url||'';
+  $('#del').hidden=false;$('#save').textContent='Update listing';
+}
+async function load(){
+  const {data,error}=await sb.from('nodebook_listings').select('*').order('updated_at',{ascending:false}).limit(1000);
+  if(error){listEl.innerHTML='<div class="empty" style="grid-column:1/-1">The directory is unavailable right now.</div>';return}
+  nodes=data.map(fromRow);note.textContent=nodes.length?`${nodes.length} node${nodes.length===1?'':'s'} listed.`:'';
+  fillHw();render();coverage();
+  const mine=uid&&nodes.find(n=>n._id===uid);if(mine&&!$('#f_ln').value)fillForm(mine);
+}
+function authUI(session){
+  uid=session?.user?.id||null;
+  $('#signedout').hidden=!!uid;$('#signedin').hidden=!uid;
+  $('#a_who').textContent=uid?'as '+(session.user.email||''):'';
+}
+
+$('#a_send').addEventListener('click',async()=>{
+  const st=$('#ast'),email=$('#a_email').value.trim();if(!sb)return;
+  if(!/^\S+@\S+\.\S+$/.test(email)){st.textContent='Enter your email address.';return}
+  st.textContent='Sending…';
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname+'#join'}});
+  st.textContent=error?'Could not send the link. Try again in a few minutes.':'Check your email for a sign-in link. Open it on this device.';
+});
+$('#a_out').addEventListener('click',async()=>{if(sb){await sb.auth.signOut();$('#jf').reset();$('#del').hidden=true;$('#save').textContent='Save listing'}});
+
+$('#jf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#jst');
+  if(!sb){st.textContent='The directory is not set up yet.';return}
+  if(!uid){st.textContent='Sign in above first, so only you can edit your listing.';$('#a_email').focus();return}
+  let id=$('#f_id').value.trim();if(id&&!id.startsWith('!'))id='!'+id;
+  const url=$('#f_url').value.trim();
+  const row={owner:uid,long_name:$('#f_ln').value.trim().slice(0,39),short_name:$('#f_sn').value.trim().toUpperCase().slice(0,4),node_id:id.toLowerCase().slice(0,9),
+    hw:$('#f_hw').value.trim().slice(0,60),role:$('#f_role').value,cx:$('#f_cx').value,chapter:$('#f_town').value,area:$('#f_area').value.trim().slice(0,60),
+    bio:$('#f_bio').value.trim().slice(0,280),url:url.startsWith('https://')?url.slice(0,300):'',updated_at:new Date().toISOString()};
+  st.textContent='Saving…';
+  const {error}=await sb.from('nodebook_listings').upsert(row);
+  if(error){st.textContent='Could not save. Try again in a moment.';return}
+  st.textContent='Saved. Your card is in the directory.';$('#del').hidden=false;$('#save').textContent='Update listing';load();
+});
+$('#del').addEventListener('click',async()=>{
+  const st=$('#jst');if(!sb||!uid)return;
+  const {error}=await sb.from('nodebook_listings').delete().eq('owner',uid);
+  if(error){st.textContent='Could not remove it. Try again.';return}
+  $('#jf').reset();$('#del').hidden=true;$('#save').textContent='Save listing';st.textContent='Your listing was removed.';load();
+});
+$('#rf').addEventListener('submit',async e=>{
+  e.preventDefault();const st=$('#rst');if(!sb){st.textContent='Requests are not set up yet.';return}
+  const row={name:$('#r_name').value.trim().slice(0,80),area:$('#r_town').value.trim().slice(0,60),contact:$('#r_contact').value.trim().slice(0,120),
+    need:$('#r_need').value,msg:$('#r_msg').value.trim().slice(0,600)};
+  st.textContent='Sending…';
+  const {error}=await sb.from('nodebook_requests').insert(row);
+  if(error){st.textContent='Could not send. Try again in a moment.';return}
+  $('#rf').reset();st.textContent='Thanks. We will be in touch.';
+});
+
+if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY){listEl.innerHTML='<div class="empty" style="grid-column:1/-1">The directory is not connected yet.</div>'}
+else{
+  sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
+  sb.auth.getSession().then(({data})=>{authUI(data.session);load()});
+  sb.auth.onAuthStateChange((_e,session)=>{const was=uid;authUI(session);if(uid!==was)load()});
+}
+}
+</script>
+
+</body>
+</html>
