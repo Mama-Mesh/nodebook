@@ -313,7 +313,7 @@ $('#a_send').addEventListener('click',async()=>{
   const st=$('#ast'),email=$('#a_email').value.trim();if(!sb)return;
   if(!/^\S+@\S+\.\S+$/.test(email)){st.textContent='Enter your email address.';return}
   st.textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname+'#join'}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
   st.textContent=error?'Could not send the link. Try again in a few minutes.':'Check your email for a sign-in link. Open it on this device.';
 });
 $('#a_out').addEventListener('click',async()=>{if(sb){await sb.auth.signOut();$('#jf').reset();$('#del').hidden=true;$('#save').textContent='Save listing'}});
@@ -352,7 +352,7 @@ if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY){listEl.innerHTML='<div cl
 else{
   sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
   sb.auth.getSession().then(({data})=>{authUI(data.session);load()});
-  sb.auth.onAuthStateChange((_e,session)=>{const was=uid;authUI(session);if(uid!==was)load()});
+  sb.auth.onAuthStateChange((ev,session)=>{const was=uid;authUI(session);if(uid!==was)load();if(ev==='SIGNED_IN'&&uid&&!was){$('#ast').textContent='You are signed in. Fill in your listing and save.';setTimeout(()=>document.getElementById('join').scrollIntoView(),300)}});
 }
 }
 </script>
