@@ -129,6 +129,17 @@ body.viewing>header,body.viewing>section:not(#profile){display:none}
 .radio{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px;margin-bottom:10px;background:var(--card)}
 .radio b{font-size:17px}.radio .sn{font-weight:800;color:var(--blue2);margin-right:6px}
 .founder{background:#b8860b!important}
+.bdg{display:inline-block;border-radius:999px;font-size:13px;font-weight:700;padding:3px 11px;background:var(--tint);color:var(--ink);border:1px solid var(--line)}
+.psec{margin-top:34px;border-top:1.5px solid var(--line);padding-top:24px}
+.psec h3{margin:0 0 12px;font-size:22px}
+.post{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.post .av{width:40px;height:40px;border-color:var(--line)}
+.post p{margin:4px 0 0;white-space:pre-wrap}
+.qslc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.qslc>div{border:1.5px dashed var(--blue2);border-radius:12px;padding:12px 14px;display:grid;gap:4px;background:var(--card)}
+.qslc .top2{display:flex;align-items:center;gap:10px}
+.qslc .av{width:34px;height:34px;border-color:var(--line)}
+.mini{display:grid;gap:10px;max-width:560px}
 .heard{justify-self:start;background:#0f7a4a;color:#fff;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px}
 .plinks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
 .plinks a,.plinks span{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:600;font-size:15px}
@@ -271,6 +282,11 @@ body.viewing>header,body.viewing>section:not(#profile){display:none}
         <div class="status" id="xst" role="status"></div>
       </div>
       <div class="box" style="margin-top:16px">
+        <h3>📬 Mesh contacts</h3>
+        <p class="note" style="margin:0">To log a contact, open someone's profile and tap "Log a mesh contact." When someone logs one with you, confirm it here.</p>
+        <div id="c_box" class="ppl"></div>
+      </div>
+      <div class="box" style="margin-top:16px">
         <h3>Friends</h3>
         <div class="btns" style="align-items:center"><input id="fr_handle" placeholder="Their username" autocapitalize="none" style="flex:1;min-width:180px"><button class="btn b" type="button" id="fr_add">Send friend request</button></div>
         <div id="fr_box" class="ppl"></div>
@@ -390,7 +406,10 @@ async function load(){
 async function loadHeard(){try{const {data:bd}=await sb.from('nodebook_badges').select('owner,label');badges=new Map((bd||[]).map(r=>[r.owner,r.label]))}catch(e){}
   try{const {data}=await sb.from('nodes').select('id,last_heard').limit(2000);
   heard=new Map((data||[]).map(r=>[String(r.id).toLowerCase(),Date.parse(r.last_heard)||0]))}catch(e){}}
-const heardBadge=id=>{const t=heard.get(normId(id));return t&&Date.now()-t<30*864e5?'<span class="heard">📡 Heard on Tri-County Mesh</span>':''};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<48)return h+' hr ago';return Math.round(h/24)+' days ago'};
+const heardBadge=id=>{const t=heard.get(normId(id));return t&&Date.now()-t<30*864e5?`<span class="heard">📡 Heard on Tri-County Mesh · ${ago(t)}</span>`:''};
+const isHeard=id=>{const t=heard.get(normId(id));return !!t&&Date.now()-t<30*864e5};
+const whoLink=(h,name,av)=>`<img class="av" src="${esc(avatar(av))}" alt="">${h?`<a href="#@${esc(h)}"><b>${esc(name||h)}</b></a>`:`<b>${esc(name||'A NodeBook member')}</b>`}`;
 function radioHTML(r,extra){return `<div class="radio"><b><span class="sn">${esc(r.short||'')}</span>${esc(r.long||'')}</b>
   <span class="note">${[r.hw,r.role,r.nodeId].filter(Boolean).map(esc).join(' · ')}</span>${heardBadge(r.nodeId)}${extra||''}</div>`}
 
@@ -398,6 +417,12 @@ async function loadMine(){
   $('#mine').hidden=!uid;if(!uid)return;
   const {data:rs}=await sb.from('nodebook_radios').select('*').eq('owner',uid).order('created_at');
   $('#r_list').innerHTML=(rs||[]).length?rs.map(r=>radioHTML({short:r.short_name,long:r.long_name,hw:r.hw,role:r.role,nodeId:r.node_id},`<div><button class="btn g" type="button" data-rdel="${r.id}">Remove</button></div>`)).join(''):'<span class="note">No other radios yet.</span>';
+  const {data:cs}=await sb.rpc('nodebook_my_contacts');
+  const cin=(cs||[]).filter(c=>c.status==='pending'&&c.incoming),cout=(cs||[]).filter(c=>c.status==='pending'&&!c.incoming),cok=(cs||[]).filter(c=>c.status==='confirmed');
+  const cline=c=>`${whoLink(c.handle,c.long_name,c.avatar_url)}<span class="note">${esc(c.contacted_on)}${c.note?' · '+esc(c.note):''}</span>`;
+  $('#c_box').innerHTML=(cin.length?'<b>Waiting for you to confirm</b>'+cin.map(c=>`<div>${cline(c)}<button class="btn b" type="button" data-cconf="${c.id}">Confirm</button><button class="btn g" type="button" data-cdel="${c.id}">Not me</button></div>`).join(''):'')+
+    `<b>Confirmed (${cok.length})</b>`+(cok.length?cok.slice(0,10).map(c=>`<div>${cline(c)}</div>`).join(''):'<span class="note">None yet.</span>')+
+    (cout.length?'<b>Waiting for them to confirm</b>'+cout.map(c=>`<div>${cline(c)}<button class="btn g" type="button" data-cdel="${c.id}">Cancel</button></div>`).join(''):'');
   const {data:net}=await sb.rpc('nodebook_my_network');
   const who=f=>`<img class="av" src="${esc(avatar(f.avatar_url))}" alt="">${f.handle?`<a href="#@${esc(f.handle)}"><b>${esc(f.long_name||f.handle)}</b></a>`:`<b>${esc(f.long_name||'A NodeBook member')}</b>`}`;
   const inc=(net||[]).filter(f=>f.status==='pending'&&f.incoming),out=(net||[]).filter(f=>f.status==='pending'&&!f.incoming),fr=(net||[]).filter(f=>f.status==='accepted');
@@ -421,23 +446,55 @@ async function showProfile(h){
   const r=(data||[])[0];
   if(!r){box.innerHTML='<div class="empty">This profile wasn\'t found, or it\'s private.</div>';return}
   const n=fromRow(r);
-  const [{data:rs},{data:cnt}]=await Promise.all([sb.from('nodebook_radios').select('*').eq('owner',n._id).order('created_at'),sb.rpc('nodebook_friend_count',{o:n._id})]);
+  const [{data:rs},{data:cnt},{data:mno},{data:qs},{data:wall}]=await Promise.all([
+    sb.from('nodebook_radios').select('*').eq('owner',n._id).order('created_at'),sb.rpc('nodebook_friend_count',{o:n._id}),
+    sb.rpc('nodebook_member_no',{o:n._id}),sb.rpc('nodebook_profile_contacts',{o:n._id}),sb.rpc('nodebook_wall_for',{o:n._id})]);
   const radios=[{short:n.short,long:n.long,hw:n.hw,role:n.role,nodeId:n.nodeId}].concat((rs||[]).map(x=>({short:x.short_name,long:x.long_name,hw:x.hw,role:x.role,nodeId:x.node_id})));
+  const contacts=qs||[],posts=wall||[];
+  // badges
+  const b=[];
+  if(badges.get(n._id))b.push(badgeTag(n._id));
+  if(mno)b.push(`<span class="bdg">${mno<=50?'🥇 Early member · ':''}Member #${mno}</span>`);
+  if(radios.some(x=>isHeard(x.nodeId)))b.push('<span class="bdg">📡 On the mesh</span>');
+  if(n.callsign)b.push('<span class="bdg">📻 Ham operator</span>');
+  if(radios.some(x=>/solar/i.test(x.hw||'')))b.push('<span class="bdg">🌞 Solar powered</span>');
+  if(radios.some(x=>/router|repeater/i.test(x.role||'')))b.push('<span class="bdg">🗼 Runs a relay</span>');
+  if(radios.length>=3)b.push(`<span class="bdg">🧰 ${radios.length} radios</span>`);
+  if(contacts.length>=10)b.push('<span class="bdg">🏆 10+ confirmed contacts</span>');
+  else if(contacts.length>=1)b.push('<span class="bdg">✅ Confirmed contact</span>');
+  if((cnt||0)>=10)b.push('<span class="bdg">🦋 Social butterfly</span>');
   const links=LINKS.map(([k,label,mk])=>{const v=(n.links||{})[k];if(!v)return '';const u=linkUrl(v,mk);return u?`<a href="${esc(u)}" rel="noopener" target="_blank">${label}</a>`:`<span>${label}: ${esc(v)}</span>`}).join('')+(String(n.url).startsWith('https://')?`<a href="${esc(n.url)}" rel="noopener" target="_blank">Website</a>`:'');
-  let act='';
+  let act='',rel=null,me=uid===n._id;
   if(!uid)act=`<a class="btn b" href="#join">Sign in to add friends</a>`;
-  else if(uid===n._id)act=`<span class="vis">${VIS[n.vis]||'Public'}</span> <a class="btn g" href="#join">Edit my profile</a>`;
-  else{const rel=await relWith(n._id);
+  else if(me)act=`<span class="vis">${VIS[n.vis]||'Public'}</span> <a class="btn g" href="#join">Edit my profile</a>`;
+  else{rel=await relWith(n._id);
     if(!rel)act=`<button class="btn b" type="button" data-padd="${esc(n.handle)}">Add friend</button>`;
     else if(rel.status==='accepted')act=`<span class="vis">✓ Friends</span> <button class="btn g" type="button" data-fdel="${n._id}">Remove</button>`;
     else if(rel.addressee===uid)act=`<button class="btn b" type="button" data-facc="${n._id}">Accept friend request</button>`;
     else act=`<span class="vis">Request sent</span> <button class="btn g" type="button" data-fdel="${n._id}">Cancel</button>`}
+  const canPost=uid&&(me||rel?.status==='accepted');
+  const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   box.innerHTML=`<div class="phead"><img class="pav" src="${esc(avatar(n.avatar))}" alt="">
     <div><h2>${esc(n.long)}</h2><div class="note">@${esc(n.handle)}${n.callsign?' · '+esc(n.callsign):''}${n.area?' · '+esc(n.area):''}${n.chapter?' · '+esc(n.chapter):''}</div>
-    <div class="tags" style="margin-top:8px">${badgeTag(n._id)}${cxBadge(n.cx)}<span class="tag">${cnt||0} friend${cnt===1?'':'s'}</span></div></div>
+    <div class="tags" style="margin-top:8px">${cxBadge(n.cx)}<span class="tag">${cnt||0} friend${cnt===1?'':'s'}</span><span class="tag" style="background:var(--blue)">${contacts.length} confirmed contact${contacts.length===1?'':'s'}</span></div></div>
     <div id="p_act">${act}<div class="status" id="pst" role="status"></div></div></div>
+    ${b.length?`<div class="tags" style="margin:-6px 0 26px">${b.join('')}</div>`:''}
     <div class="pgrid"><div><h3>About</h3><p class="pbio">${n.bio?esc(n.bio):'<span class="note">No bio yet.</span>'}</p>${links?`<h3>Links</h3><div class="plinks">${links}</div>`:''}</div>
-    <div><h3>Radios (${radios.length})</h3>${radios.map(x=>radioHTML(x)).join('')}</div></div>`;
+    <div><h3>Radios (${radios.length})</h3>${radios.map(x=>radioHTML(x)).join('')}</div></div>
+    <div class="psec"><h3>📬 Confirmed mesh contacts (${contacts.length})</h3>
+      <p class="note" style="margin:0 0 14px">Like QSL cards: two people reached each other over the mesh, and both confirmed it.</p>
+      ${contacts.length?`<div class="qslc">${contacts.map(c=>`<div><div class="top2">${whoLink(c.handle,c.long_name,c.avatar_url)}</div><span class="note">${esc(c.contacted_on)}${c.note?' · '+esc(c.note):''}</span></div>`).join('')}</div>`:'<span class="note">No confirmed contacts yet.</span>'}
+      ${uid&&!me?`<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">📡 Log a mesh contact with @${esc(n.handle)}</summary>
+        <div class="mini" style="margin-top:12px"><p class="note" style="margin:0">Did you reach them over the mesh? Log it, and once they confirm, it shows on both your profiles.</p>
+        <div class="row2"><label>What happened<input id="c_note" maxlength="200" placeholder="Messaged on LongFast, 2 hops"></label><label>Date<input id="c_date" type="date" value="${today}" max="${today}"></label></div>
+        <div class="btns"><button class="btn b" type="button" data-clog="${esc(n.handle)}">Log contact</button></div></div></details>`:''}
+    </div>
+    <div class="psec"><h3>💬 Wall (${posts.length})</h3>
+      ${canPost?`<div class="mini" style="margin-bottom:10px"><textarea id="w_body" rows="2" maxlength="500" placeholder="${me?'Post an update…':'Leave a message for '+esc(n.long)+'…'}"></textarea><div class="btns"><button class="btn b" type="button" data-wpost="${n._id}">Post</button></div></div>`
+        :`<p class="note">${uid?'Become friends to post on this wall.':'<a href="#join">Sign in</a> and become friends to post on this wall.'}</p>`}
+      ${posts.length?posts.map(w=>`<div class="post"><img class="av" src="${esc(avatar(w.avatar_url))}" alt=""><div>${w.handle?`<a href="#@${esc(w.handle)}"><b>${esc(w.long_name)}</b></a>`:`<b>${esc(w.long_name)}</b>`} <span class="note">· ${esc(ago(Date.parse(w.created_at)))}</span>
+        ${uid&&(uid===w.author||me)?` <button class="btn g" style="min-height:30px;padding:0 10px;font-size:13px" type="button" data-wdel="${w.id}">Delete</button>`:''}<p>${esc(w.body)}</p></div></div>`).join(''):'<span class="note">No posts yet.</span>'}
+    </div>`;
 }
 function route(){
   const m=decodeURIComponent(location.hash||'').match(/^#@([A-Za-z0-9_]{3,20})$/);
@@ -447,12 +504,20 @@ function route(){
 window.addEventListener('hashchange',route);
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-facc],[data-fdel],[data-padd],[data-rdel]');if(!b||!sb||!uid)return;
+  const b=e.target.closest('[data-facc],[data-fdel],[data-padd],[data-rdel],[data-clog],[data-wpost],[data-wdel],[data-cconf],[data-cdel]');if(!b||!sb||!uid)return;
   b.disabled=true;const st=$('#pst')||$('#fst');
   if(b.dataset.facc){await acceptFrom(b.dataset.facc)}
   else if(b.dataset.fdel){await unfriend(b.dataset.fdel)}
   else if(b.dataset.padd){if(st)st.textContent=await requestFriend(b.dataset.padd)}
   else if(b.dataset.rdel){await sb.from('nodebook_radios').delete().eq('id',b.dataset.rdel)}
+  else if(b.dataset.clog){const {data,error}=await sb.rpc('nodebook_log_contact',{target_handle:b.dataset.clog,note:($('#c_note')?.value||'').trim(),contacted_on:$('#c_date')?.value||null});
+    if(st)st.textContent=error?'Could not log it. Try again.':{sent:'Contact logged! It shows up once they confirm. 📬',exists:'You already logged a contact with them for that day.',notfound:'Could not find them.',self:'That\'s you! 😄',signin:'Sign in first.'}[data]||'Done.';b.disabled=false;return}
+  else if(b.dataset.wpost){const body=($('#w_body')?.value||'').trim();if(!body){b.disabled=false;return}
+    const {error}=await sb.from('nodebook_wall').insert({profile:b.dataset.wpost,author:uid,body:body.slice(0,500)});
+    if(error&&st){st.textContent='Could not post. Try again.';b.disabled=false;return}}
+  else if(b.dataset.wdel){await sb.from('nodebook_wall').delete().eq('id',b.dataset.wdel)}
+  else if(b.dataset.cconf){await sb.from('nodebook_contacts').update({status:'confirmed'}).eq('id',b.dataset.cconf)}
+  else if(b.dataset.cdel){await sb.from('nodebook_contacts').delete().eq('id',b.dataset.cdel)}
   await loadMine();if(!$('#profile').hidden)route();
 });
 $('#fr_add').addEventListener('click',async()=>{const h=$('#fr_handle').value.trim().replace(/^@/,'');const st=$('#fst');
@@ -515,7 +580,7 @@ $('#jf').addEventListener('submit',async e=>{
   let avatarUrl=removePhoto?'':(myRow?.avatar||'');
   if(photoBlob){st.textContent='Uploading photo…';const path=`${uid}/${Date.now()}.jpg`;
     const up=await sb.storage.from('avatars').upload(path,photoBlob,{contentType:'image/jpeg'});
-    if(up.error){st.textContent='Could not upload the photo. Try again, or save without it.';return}
+    if(up.error){st.textContent='Could not upload the photo ('+(up.error.message||'unknown error')+'). Try again, or save without it.';return}
     avatarUrl=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}
   const links={};for(const[k]of LINKS){const v=$('#l_'+k).value.trim().slice(0,100);if(v)links[k]=v}
   let id=$('#f_id').value.trim();if(id&&!id.startsWith('!'))id='!'+id;
@@ -526,7 +591,7 @@ $('#jf').addEventListener('submit',async e=>{
     handle,callsign:$('#f_call').value.trim().toUpperCase().slice(0,10),avatar_url:avatarUrl,links,visibility:$('#f_vis').value};
   st.textContent='Saving…';
   const {error}=await sb.from('nodebook_listings').upsert(row);
-  if(error){st.textContent=error.code==='23505'?'That username is taken. Try another one.':'Could not save. Try again in a moment.';return}
+  if(error){st.textContent=error.code==='23505'?'That username is taken. Try another one.':'Could not save: '+(error.message||'try again in a moment.');return}
   photoBlob=null;removePhoto=false;$('#f_photo').value='';
   st.innerHTML=`Saved! <a href="#@${handle}">View your profile</a>`;$('#del').hidden=false;$('#save').textContent='Update profile';$('#f_ln').value='';load();
 });
