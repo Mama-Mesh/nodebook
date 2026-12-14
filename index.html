@@ -114,12 +114,36 @@ footer b{color:#fff}
 .cxb.rf{background:#0f7a4a}.cxb.mq{background:#6b3fd6}.cxb.both{background:#1d3bd6}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:860px){.cxgrid{grid-template-columns:1fr}}
+.box{display:grid;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px)}
+.box h3{margin:0;font-size:20px;letter-spacing:-.01em}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#eef1ff;border:2px solid #fff;flex:none}
+.qsl .topl{display:flex;align-items:center;gap:10px}
+.qsl .ln a{color:inherit;text-decoration:none}.qsl .ln a:hover{color:var(--blue2);text-decoration:underline}
+body.viewing>header,body.viewing>section:not(#profile){display:none}
+.phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:26px}
+.pav{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#eef1ff;border:4px solid var(--blue)}
+.phead h2{margin:0 0 4px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.pgrid h3{margin:0 0 10px;font-size:20px}
+.pbio{white-space:pre-wrap;margin:0 0 22px}
+.radio{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px;margin-bottom:10px;background:var(--card)}
+.radio b{font-size:17px}.radio .sn{font-weight:800;color:var(--blue2);margin-right:6px}
+.founder{background:#b8860b!important}
+.heard{justify-self:start;background:#0f7a4a;color:#fff;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px}
+.plinks{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.plinks a,.plinks span{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:600;font-size:15px}
+.ppl{display:grid;gap:8px}
+.ppl div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ppl .av{width:34px;height:34px;border-color:var(--line)}
+.ppl .btn{min-height:36px;padding:0 14px;font-size:14px}
+.vis{display:inline-block;border-radius:999px;font-size:13px;font-weight:700;padding:2px 10px;background:var(--tint);color:var(--ink);border:1px solid var(--line)}
+@media(max-width:760px){.phead{grid-template-columns:auto minmax(0,1fr)}.phead>div:last-child{grid-column:1/-1}.pgrid{grid-template-columns:1fr}.pav{width:88px;height:88px}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="6" cy="20" r="4" fill="#1d3bd6"/><circle cx="22" cy="20" r="4" fill="#1d3bd6"/><circle cx="14" cy="7" r="4" fill="#ff5a1f"/><path d="M6 20L14 7L22 20Z" fill="none" stroke="#1d3bd6" stroke-width="2"/></svg>NodeBook</a>
-  <a class="l" href="#chapters">Chapters</a><a class="l" href="#directory">Directory</a><a class="l" href="#join">List your node</a><a class="l" href="#setup">Start a chapter</a>
+  <a class="l" href="#chapters">Chapters</a><a class="l" href="#directory">Directory</a><a class="l" href="#join">My profile</a><a class="l" href="#setup">Start a chapter</a>
 </div></nav>
 
 <header class="hero" id="top">
@@ -158,6 +182,11 @@ footer b{color:#fff}
   </div>
 </div></section>
 
+<section class="band" id="profile" hidden><div class="wrap">
+  <p style="margin:0 0 18px"><a href="#directory">&larr; Back to the directory</a></p>
+  <div id="p_body"><div class="empty">Loading…</div></div>
+</div></section>
+
 <section class="band" id="directory"><div class="wrap">
   <h2>Node directory</h2>
   <p class="lead">Every listing is added by the person who runs it. Search by name, short name, node ID or town.</p>
@@ -177,8 +206,8 @@ footer b{color:#fff}
 
 <section class="band tintb" id="join"><div class="wrap split">
   <div>
-    <h2>List your node</h2>
-    <p class="lead">One listing per person. Create an account or sign in, then edit or remove your listing any time.</p>
+    <h2>Your profile</h2>
+    <p class="lead">Like a callbook page for the mesh. Create an account or sign in, then build your profile and edit it any time.</p>
     <div id="authbox" class="f" style="margin-bottom:16px">
       <div id="signedout">
         <label>Your email<input id="a_email" type="email" placeholder="you@example.com" autocomplete="email"><small>Your email is never shown on the site.</small></label>
@@ -195,6 +224,14 @@ footer b{color:#fff}
     </div>
     <form class="f" id="jf">
       <div class="row2">
+        <label>Username<input id="f_handle" required maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="mamamesh" autocapitalize="none" autocomplete="off"><small>Your profile link: getnodebook.com/#@username. Letters, numbers and _ only</small></label>
+        <label>Ham callsign<input id="f_call" maxlength="10" placeholder="Optional" style="text-transform:uppercase"></label>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <img id="f_prev" class="pav" style="width:72px;height:72px" alt="">
+        <label style="flex:1">Profile photo<input id="f_photo" type="file" accept="image/*"><small>Optional. Without one you get the NodeBook logo. <a href="#" id="f_nophoto" hidden>Remove my photo</a></small></label>
+      </div>
+      <div class="row2">
         <label>Long name<input id="f_ln" maxlength="39" required placeholder="Technically Chelsea"><small>Up to 39 characters, the same as in your Meshtastic app</small></label>
         <label>Short name<input id="f_sn" maxlength="4" required placeholder="TCHL" style="text-transform:uppercase"><small>Up to 4</small></label>
       </div>
@@ -208,11 +245,38 @@ footer b{color:#fff}
         <label id="otherwrap">Town and state<input id="f_area" placeholder="Sidney, NY"><small>Town only. Never your street address</small></label>
         <label>Chapter<select id="f_town"></select><small>Optional</small></label>
       </div>
-      <label>About<textarea id="f_bio" rows="3" maxlength="280" placeholder="New to the mesh. Say hi on LongFast."></textarea></label>
-      <label>Link<input id="f_url" type="url" placeholder="https://"><small>Optional. Your page or social profile</small></label>
-      <div class="btns"><button class="btn b" type="submit" id="save">Save listing</button><button class="btn g" type="button" id="del" hidden>Remove my listing</button></div>
+      <label>About me<textarea id="f_bio" rows="5" maxlength="1000" placeholder="How you got into mesh, what you run, where you like to take your radio…"></textarea></label>
+      <details><summary style="cursor:pointer;font-weight:600">Links (optional)</summary>
+        <div style="display:grid;gap:12px;margin-top:12px">
+          <div class="row2"><label>TikTok<input id="l_tiktok" maxlength="100" placeholder="@username"></label><label>Instagram<input id="l_instagram" maxlength="100" placeholder="@username"></label></div>
+          <div class="row2"><label>YouTube<input id="l_youtube" maxlength="100" placeholder="@channel"></label><label>Discord<input id="l_discord" maxlength="100" placeholder="username"></label></div>
+          <label>Website<input id="f_url" type="url" placeholder="https://"></label>
+        </div></details>
+      <label>Who can see my profile<select id="f_vis"><option value="public">Public: anyone</option><option value="friends">Friends only</option><option value="private">Private: only me</option></select><small>Friends-only and private profiles are hidden from the directory and the town board. People can still send you a friend request if they know your username. Everyone starts out friends with MamaMesh, NodeBook's founder. You can remove her from your friends any time.</small></label>
+      <div class="btns"><button class="btn b" type="submit" id="save">Save profile</button><a class="btn g" id="viewme" hidden>View my profile</a><button class="btn g" type="button" id="del" hidden>Remove my profile</button></div>
       <div class="status" id="jst" role="status"></div>
     </form>
+    <div id="mine" hidden>
+      <div class="box" style="margin-top:16px">
+        <h3>My other radios</h3>
+        <p class="note" style="margin:0">Your main radio is the one in your profile above. Add any others here.</p>
+        <div id="r_list" class="ppl"></div>
+        <details><summary style="cursor:pointer;font-weight:600">Add a radio</summary>
+          <div style="display:grid;gap:12px;margin-top:12px">
+            <div class="row2"><label>Long name<input id="x_ln" maxlength="39" placeholder="Sidney Solar"></label><label>Short name<input id="x_sn" maxlength="4" placeholder="SOL1" style="text-transform:uppercase"></label></div>
+            <div class="row2"><label>Hardware<input id="x_hw" list="hwlist" placeholder="SenseCAP Solar Node"></label><label>Node ID<input id="x_id" placeholder="!a3f9c21b"></label></div>
+            <label>Role<select id="x_role"><option>Client</option><option>Client mute</option><option>Router</option><option>Repeater</option><option>Tracker</option><option>Sensor</option></select></label>
+            <div class="btns"><button class="btn b" type="button" id="x_add">Add radio</button></div>
+          </div></details>
+        <div class="status" id="xst" role="status"></div>
+      </div>
+      <div class="box" style="margin-top:16px">
+        <h3>Friends</h3>
+        <div class="btns" style="align-items:center"><input id="fr_handle" placeholder="Their username" autocapitalize="none" style="flex:1;min-width:180px"><button class="btn b" type="button" id="fr_add">Send friend request</button></div>
+        <div id="fr_box" class="ppl"></div>
+        <div class="status" id="fst" role="status"></div>
+      </div>
+    </div>
     <datalist id="hwlist"><option>LILYGO T-Deck Plus</option><option>LILYGO T-Deck</option><option>LILYGO T-Echo</option><option>Heltec V3</option><option>Heltec V4</option><option>RAK WisBlock</option><option>RAK WisMesh Pocket</option><option>SenseCAP Solar Node P1-Pro</option><option>SenseCAP T1000-E</option><option>Station G2</option></datalist>
   </div>
   <div>
@@ -256,7 +320,14 @@ footer b{color:#fff}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=window.NB_CONFIG||{};
-let nodes=[],sb=null,uid=null;
+let badges=new Map(),nodes=[],sb=null,uid=null,heard=new Map(),photoBlob=null,removePhoto=false,myRow=null;
+const LOGO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" fill="#eef1ff"/><g transform="translate(4 3.5) scale(.72)"><circle cx="6" cy="20" r="4" fill="#1d3bd6"/><circle cx="22" cy="20" r="4" fill="#1d3bd6"/><circle cx="14" cy="7" r="4" fill="#ff5a1f"/><path d="M6 20L14 7L22 20Z" fill="none" stroke="#1d3bd6" stroke-width="2"/></g></svg>');
+const avatar=u=>/^https:\/\//.test(u||'')?u:LOGO;
+const LINKS=[['tiktok','TikTok',h=>'https://www.tiktok.com/@'+h],['instagram','Instagram',h=>'https://www.instagram.com/'+h],['youtube','YouTube',h=>'https://www.youtube.com/@'+h],['discord','Discord',null]];
+function linkUrl(v,mk){v=String(v||'').trim();if(!v)return '';if(/^https:\/\//i.test(v))return v;if(!mk)return '';const h=v.replace(/^@/,'').replace(/[^\w.\-]/g,'');return h?mk(h):''}
+const normId=v=>{v=String(v||'').trim().toLowerCase();if(!v)return '';return v.startsWith('!')?v:'!'+v};
+const VIS={public:'Public',friends:'🔒 Friends only',private:'🔒 Private'};
+const badgeTag=id=>{const b=badges.get(id);return b?`<span class="tag founder">⭐ ${esc(b)}${b==='Founder'?' of NodeBook':''}</span>`:''};
 const listEl=$('#list'),note=$('#dbnote');
 const COUNTIES=[
   {name:'Delaware',towns:['Sidney','Walton','Delhi','Franklin','Hancock','Stamford','Margaretville','Downsville']},
@@ -280,10 +351,11 @@ const CX={rf:['Off-grid','rf'],mqtt:['MQTT','mq'],both:['Off-grid + MQTT','both'
 const cxBadge=c=>CX[c]?`<span class="cxb ${CX[c][1]}">${CX[c][0]}</span>`:'';
 function card(n){
   const url=String(n.url||'');const link=url.startsWith('https://')?`<a href="${esc(url)}" rel="noopener">Profile link</a>`:'';
-  return `<article class="qsl"><div class="top"><span class="sn">${esc(n.short||'????')}</span><span class="id">${esc(n.nodeId||'')}</span></div>
-  <div class="body"><div class="ln">${esc(n.long)}</div><div class="tags">${n.role?`<span class="tag">${esc(n.role)}</span>`:''}${cxBadge(n.cx)}</div>
+  const nm=n.handle?`<a href="#@${esc(n.handle)}">${esc(n.long)}</a>`:esc(n.long);
+  return `<article class="qsl"><div class="top"><span class="topl"><img class="av" src="${esc(avatar(n.avatar))}" alt="" loading="lazy"><span class="sn">${esc(n.short||'????')}</span></span><span class="id">${esc(n.nodeId||'')}</span></div>
+  <div class="body"><div class="ln">${nm}</div>${n.handle?`<div class="note">@${esc(n.handle)}${n.callsign?' · '+esc(n.callsign):''}</div>`:''}<div class="tags">${badgeTag(n._id)}${n.role?`<span class="tag">${esc(n.role)}</span>`:''}${cxBadge(n.cx)}</div>
   <dl>${n.hw?`<dt>Hardware</dt><dd>${esc(n.hw)}</dd>`:''}${n.area?`<dt>Area</dt><dd>${esc(n.area)}</dd>`:''}${n.chapter?`<dt>Chapter</dt><dd>${esc(n.chapter)}</dd>`:''}</dl>
-  ${n.bio?`<p class="bio">${esc(n.bio)}</p>`:''}${link}</div></article>`;
+  ${n.bio?`<p class="bio">${esc(n.bio.length>160?n.bio.slice(0,157)+'…':n.bio)}</p>`:''}${n.handle?`<a href="#@${esc(n.handle)}">View profile</a>`:link}</div></article>`;
 }
 function render(){
   const q=$('#q').value.trim().toLowerCase(),hw=$('#hw').value,cx=$('#cx').value;
@@ -296,19 +368,106 @@ function fillHw(){const cur=$('#hw').value,set=[...new Set(nodes.map(n=>n.hw).fi
 $('#q').addEventListener('input',render);$('#cx').addEventListener('change',render);$('#hw').addEventListener('change',render);
 listEl.innerHTML='<div class="empty" style="grid-column:1/-1">Loading the directory…</div>';
 
-const fromRow=r=>({_id:r.owner,long:r.long_name,short:r.short_name,nodeId:r.node_id,hw:r.hw,role:r.role,cx:r.cx,chapter:r.chapter,area:r.area,bio:r.bio,url:r.url});
+const fromRow=r=>({_id:r.owner,long:r.long_name,short:r.short_name,nodeId:r.node_id,hw:r.hw,role:r.role,cx:r.cx,chapter:r.chapter,area:r.area,bio:r.bio,url:r.url,handle:r.handle||'',callsign:r.callsign||'',avatar:r.avatar_url||'',links:r.links||{},vis:r.visibility||'public'});
 function fillForm(n){
   $('#f_ln').value=n.long||'';$('#f_sn').value=n.short||'';$('#f_id').value=n.nodeId||'';$('#f_hw').value=n.hw||'';
   $('#f_role').value=n.role||'Client';$('#f_cx').value=n.cx||'rf';$('#f_town').value=n.chapter||'';$('#f_area').value=n.area||'';$('#f_bio').value=n.bio||'';$('#f_url').value=n.url||'';
-  $('#del').hidden=false;$('#save').textContent='Update listing';
+  $('#f_handle').value=n.handle||'';$('#f_call').value=n.callsign||'';$('#f_vis').value=n.vis||'public';
+  for(const[k]of LINKS)$('#l_'+k).value=(n.links||{})[k]||'';
+  photoBlob=null;removePhoto=false;$('#f_photo').value='';$('#f_prev').src=avatar(n.avatar);$('#f_nophoto').hidden=!n.avatar;
+  $('#viewme').hidden=!n.handle;if(n.handle)$('#viewme').href='#@'+n.handle;
+  $('#del').hidden=false;$('#save').textContent='Update profile';
 }
+$('#f_prev').src=LOGO;
 async function load(){
   const {data,error}=await sb.from('nodebook_listings').select('*').order('updated_at',{ascending:false}).limit(1000);
   if(error){listEl.innerHTML='<div class="empty" style="grid-column:1/-1">The directory is unavailable right now.</div>';return}
-  nodes=data.map(fromRow);note.textContent=nodes.length?`${nodes.length} node${nodes.length===1?'':'s'} listed.`:'';
+  nodes=data.map(fromRow).sort((a,b)=>(badges.has(b._id)?1:0)-(badges.has(a._id)?1:0));note.textContent=nodes.length?`${nodes.length} node${nodes.length===1?'':'s'} listed.`:'';
   fillHw();render();coverage();
-  const mine=uid&&nodes.find(n=>n._id===uid);if(mine&&!$('#f_ln').value)fillForm(mine);
+  myRow=uid&&nodes.find(n=>n._id===uid)||null;if(myRow&&!$('#f_ln').value)fillForm(myRow);
+  loadMine();route();
 }
+async function loadHeard(){try{const {data:bd}=await sb.from('nodebook_badges').select('owner,label');badges=new Map((bd||[]).map(r=>[r.owner,r.label]))}catch(e){}
+  try{const {data}=await sb.from('nodes').select('id,last_heard').limit(2000);
+  heard=new Map((data||[]).map(r=>[String(r.id).toLowerCase(),Date.parse(r.last_heard)||0]))}catch(e){}}
+const heardBadge=id=>{const t=heard.get(normId(id));return t&&Date.now()-t<30*864e5?'<span class="heard">📡 Heard on Tri-County Mesh</span>':''};
+function radioHTML(r,extra){return `<div class="radio"><b><span class="sn">${esc(r.short||'')}</span>${esc(r.long||'')}</b>
+  <span class="note">${[r.hw,r.role,r.nodeId].filter(Boolean).map(esc).join(' · ')}</span>${heardBadge(r.nodeId)}${extra||''}</div>`}
+
+async function loadMine(){
+  $('#mine').hidden=!uid;if(!uid)return;
+  const {data:rs}=await sb.from('nodebook_radios').select('*').eq('owner',uid).order('created_at');
+  $('#r_list').innerHTML=(rs||[]).length?rs.map(r=>radioHTML({short:r.short_name,long:r.long_name,hw:r.hw,role:r.role,nodeId:r.node_id},`<div><button class="btn g" type="button" data-rdel="${r.id}">Remove</button></div>`)).join(''):'<span class="note">No other radios yet.</span>';
+  const {data:net}=await sb.rpc('nodebook_my_network');
+  const who=f=>`<img class="av" src="${esc(avatar(f.avatar_url))}" alt="">${f.handle?`<a href="#@${esc(f.handle)}"><b>${esc(f.long_name||f.handle)}</b></a>`:`<b>${esc(f.long_name||'A NodeBook member')}</b>`}`;
+  const inc=(net||[]).filter(f=>f.status==='pending'&&f.incoming),out=(net||[]).filter(f=>f.status==='pending'&&!f.incoming),fr=(net||[]).filter(f=>f.status==='accepted');
+  $('#fr_box').innerHTML=
+    (inc.length?'<b>Friend requests</b>'+inc.map(f=>`<div>${who(f)}<button class="btn b" type="button" data-facc="${f.other}">Accept</button><button class="btn g" type="button" data-fdel="${f.other}">Decline</button></div>`).join(''):'')+
+    `<b>My friends (${fr.length})</b>`+(fr.length?fr.map(f=>`<div>${who(f)}</div>`).join(''):'<span class="note">No friends yet. Send a request by username, or tap Add friend on someone\'s profile.</span>')+
+    (out.length?'<b>Waiting for them to accept</b>'+out.map(f=>`<div>${who(f)}<button class="btn g" type="button" data-fdel="${f.other}">Cancel</button></div>`).join(''):'');
+}
+async function relWith(them){if(!uid)return null;
+  const {data}=await sb.from('nodebook_friends').select('*').or(`and(requester.eq.${uid},addressee.eq.${them}),and(requester.eq.${them},addressee.eq.${uid})`);
+  return (data||[])[0]||null}
+async function acceptFrom(other){return sb.from('nodebook_friends').update({status:'accepted'}).eq('requester',other).eq('addressee',uid)}
+async function unfriend(other){return sb.from('nodebook_friends').delete().or(`and(requester.eq.${uid},addressee.eq.${other}),and(requester.eq.${other},addressee.eq.${uid})`)}
+async function requestFriend(h){const {data,error}=await sb.rpc('nodebook_request_friend',{target_handle:h});
+  if(error)return 'Could not send the request. Try again.';
+  return {sent:'Friend request sent!',accepted:'You are now friends!',exists:'You already have a request or friendship with them.',notfound:'No one has that username.',self:'That\'s you! 😄',signin:'Sign in first.'}[data]||'Done.'}
+
+async function showProfile(h){
+  const box=$('#p_body');box.innerHTML='<div class="empty">Loading…</div>';window.scrollTo(0,0);
+  const {data}=await sb.from('nodebook_listings').select('*').eq('handle',h).limit(1);
+  const r=(data||[])[0];
+  if(!r){box.innerHTML='<div class="empty">This profile wasn\'t found, or it\'s private.</div>';return}
+  const n=fromRow(r);
+  const [{data:rs},{data:cnt}]=await Promise.all([sb.from('nodebook_radios').select('*').eq('owner',n._id).order('created_at'),sb.rpc('nodebook_friend_count',{o:n._id})]);
+  const radios=[{short:n.short,long:n.long,hw:n.hw,role:n.role,nodeId:n.nodeId}].concat((rs||[]).map(x=>({short:x.short_name,long:x.long_name,hw:x.hw,role:x.role,nodeId:x.node_id})));
+  const links=LINKS.map(([k,label,mk])=>{const v=(n.links||{})[k];if(!v)return '';const u=linkUrl(v,mk);return u?`<a href="${esc(u)}" rel="noopener" target="_blank">${label}</a>`:`<span>${label}: ${esc(v)}</span>`}).join('')+(String(n.url).startsWith('https://')?`<a href="${esc(n.url)}" rel="noopener" target="_blank">Website</a>`:'');
+  let act='';
+  if(!uid)act=`<a class="btn b" href="#join">Sign in to add friends</a>`;
+  else if(uid===n._id)act=`<span class="vis">${VIS[n.vis]||'Public'}</span> <a class="btn g" href="#join">Edit my profile</a>`;
+  else{const rel=await relWith(n._id);
+    if(!rel)act=`<button class="btn b" type="button" data-padd="${esc(n.handle)}">Add friend</button>`;
+    else if(rel.status==='accepted')act=`<span class="vis">✓ Friends</span> <button class="btn g" type="button" data-fdel="${n._id}">Remove</button>`;
+    else if(rel.addressee===uid)act=`<button class="btn b" type="button" data-facc="${n._id}">Accept friend request</button>`;
+    else act=`<span class="vis">Request sent</span> <button class="btn g" type="button" data-fdel="${n._id}">Cancel</button>`}
+  box.innerHTML=`<div class="phead"><img class="pav" src="${esc(avatar(n.avatar))}" alt="">
+    <div><h2>${esc(n.long)}</h2><div class="note">@${esc(n.handle)}${n.callsign?' · '+esc(n.callsign):''}${n.area?' · '+esc(n.area):''}${n.chapter?' · '+esc(n.chapter):''}</div>
+    <div class="tags" style="margin-top:8px">${badgeTag(n._id)}${cxBadge(n.cx)}<span class="tag">${cnt||0} friend${cnt===1?'':'s'}</span></div></div>
+    <div id="p_act">${act}<div class="status" id="pst" role="status"></div></div></div>
+    <div class="pgrid"><div><h3>About</h3><p class="pbio">${n.bio?esc(n.bio):'<span class="note">No bio yet.</span>'}</p>${links?`<h3>Links</h3><div class="plinks">${links}</div>`:''}</div>
+    <div><h3>Radios (${radios.length})</h3>${radios.map(x=>radioHTML(x)).join('')}</div></div>`;
+}
+function route(){
+  const m=decodeURIComponent(location.hash||'').match(/^#@([A-Za-z0-9_]{3,20})$/);
+  document.body.classList.toggle('viewing',!!m);$('#profile').hidden=!m;
+  if(m&&sb)showProfile(m[1].toLowerCase());
+}
+window.addEventListener('hashchange',route);
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-facc],[data-fdel],[data-padd],[data-rdel]');if(!b||!sb||!uid)return;
+  b.disabled=true;const st=$('#pst')||$('#fst');
+  if(b.dataset.facc){await acceptFrom(b.dataset.facc)}
+  else if(b.dataset.fdel){await unfriend(b.dataset.fdel)}
+  else if(b.dataset.padd){if(st)st.textContent=await requestFriend(b.dataset.padd)}
+  else if(b.dataset.rdel){await sb.from('nodebook_radios').delete().eq('id',b.dataset.rdel)}
+  await loadMine();if(!$('#profile').hidden)route();
+});
+$('#fr_add').addEventListener('click',async()=>{const h=$('#fr_handle').value.trim().replace(/^@/,'');const st=$('#fst');
+  if(!h){st.textContent='Type their username.';return}st.textContent='Sending…';st.textContent=await requestFriend(h);$('#fr_handle').value='';loadMine()});
+$('#x_add').addEventListener('click',async()=>{const st=$('#xst');if(!uid)return;
+  const row={owner:uid,long_name:$('#x_ln').value.trim().slice(0,39),short_name:$('#x_sn').value.trim().toUpperCase().slice(0,4),node_id:normId($('#x_id').value).slice(0,9),hw:$('#x_hw').value.trim().slice(0,60),role:$('#x_role').value};
+  if(!row.long_name&&!row.short_name){st.textContent='Give the radio a name.';return}
+  st.textContent='Adding…';const {error}=await sb.from('nodebook_radios').insert(row);
+  if(error){st.textContent='Could not add it. Try again.';return}
+  for(const k of['x_ln','x_sn','x_id','x_hw'])$('#'+k).value='';st.textContent='Radio added.';loadMine()});
+async function shrink(file){const img=await createImageBitmap(file);const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=320;
+  c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,320,320);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+$('#f_photo').addEventListener('change',async()=>{const f=$('#f_photo').files[0];if(!f)return;
+  try{photoBlob=await shrink(f);removePhoto=false;$('#f_prev').src=URL.createObjectURL(photoBlob)}catch(e){$('#jst').textContent='That photo could not be read. Try a JPG or PNG.'}});
+$('#f_nophoto').addEventListener('click',e=>{e.preventDefault();removePhoto=true;photoBlob=null;$('#f_photo').value='';$('#f_prev').src=LOGO;$('#f_nophoto').hidden=true});
 function authUI(session){
   uid=session?.user?.id||null;
   $('#signedout').hidden=!!uid;$('#signedin').hidden=!uid;
@@ -345,27 +504,37 @@ $('#a_setpw').addEventListener('click',async()=>{
   st.textContent='Saving…';const {error}=await sb.auth.updateUser({password:pw});
   if(error)st.textContent='Could not save the password. Try a different one.';else{st.textContent='Password saved. Next time you can sign in with it.';$('#a_newpw').value=''}
 });
-$('#a_out').addEventListener('click',async()=>{if(sb){await sb.auth.signOut();$('#jf').reset();$('#del').hidden=true;$('#save').textContent='Save listing'}});
+$('#a_out').addEventListener('click',async()=>{if(sb){await sb.auth.signOut();$('#jf').reset();$('#f_prev').src=LOGO;$('#viewme').hidden=true;$('#del').hidden=true;$('#save').textContent='Save profile';$('#mine').hidden=true}});
 
 $('#jf').addEventListener('submit',async e=>{
   e.preventDefault();const st=$('#jst');
   if(!sb){st.textContent='The directory is not set up yet.';return}
-  if(!uid){st.textContent='Sign in above first, so only you can edit your listing.';$('#a_email').focus();return}
+  if(!uid){st.textContent='Sign in above first, so only you can edit your profile.';$('#a_email').focus();return}
+  const handle=$('#f_handle').value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(handle)){st.textContent='Pick a username: 3 to 20 letters, numbers or _.';return}
+  let avatarUrl=removePhoto?'':(myRow?.avatar||'');
+  if(photoBlob){st.textContent='Uploading photo…';const path=`${uid}/${Date.now()}.jpg`;
+    const up=await sb.storage.from('avatars').upload(path,photoBlob,{contentType:'image/jpeg'});
+    if(up.error){st.textContent='Could not upload the photo. Try again, or save without it.';return}
+    avatarUrl=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}
+  const links={};for(const[k]of LINKS){const v=$('#l_'+k).value.trim().slice(0,100);if(v)links[k]=v}
   let id=$('#f_id').value.trim();if(id&&!id.startsWith('!'))id='!'+id;
   const url=$('#f_url').value.trim();
   const row={owner:uid,long_name:$('#f_ln').value.trim().slice(0,39),short_name:$('#f_sn').value.trim().toUpperCase().slice(0,4),node_id:id.toLowerCase().slice(0,9),
     hw:$('#f_hw').value.trim().slice(0,60),role:$('#f_role').value,cx:$('#f_cx').value,chapter:$('#f_town').value,area:$('#f_area').value.trim().slice(0,60),
-    bio:$('#f_bio').value.trim().slice(0,280),url:url.startsWith('https://')?url.slice(0,300):'',updated_at:new Date().toISOString()};
+    bio:$('#f_bio').value.trim().slice(0,1000),url:url.startsWith('https://')?url.slice(0,300):'',updated_at:new Date().toISOString(),
+    handle,callsign:$('#f_call').value.trim().toUpperCase().slice(0,10),avatar_url:avatarUrl,links,visibility:$('#f_vis').value};
   st.textContent='Saving…';
   const {error}=await sb.from('nodebook_listings').upsert(row);
-  if(error){st.textContent='Could not save. Try again in a moment.';return}
-  st.textContent='Saved. Your card is in the directory.';$('#del').hidden=false;$('#save').textContent='Update listing';load();
+  if(error){st.textContent=error.code==='23505'?'That username is taken. Try another one.':'Could not save. Try again in a moment.';return}
+  photoBlob=null;removePhoto=false;$('#f_photo').value='';
+  st.innerHTML=`Saved! <a href="#@${handle}">View your profile</a>`;$('#del').hidden=false;$('#save').textContent='Update profile';$('#f_ln').value='';load();
 });
 $('#del').addEventListener('click',async()=>{
   const st=$('#jst');if(!sb||!uid)return;
   const {error}=await sb.from('nodebook_listings').delete().eq('owner',uid);
   if(error){st.textContent='Could not remove it. Try again.';return}
-  $('#jf').reset();$('#del').hidden=true;$('#save').textContent='Save listing';st.textContent='Your listing was removed.';load();
+  $('#jf').reset();$('#f_prev').src=LOGO;$('#viewme').hidden=true;$('#del').hidden=true;$('#save').textContent='Save profile';st.textContent='Your profile was removed.';load();
 });
 $('#rf').addEventListener('submit',async e=>{
   e.preventDefault();const st=$('#rst');if(!sb){st.textContent='Requests are not set up yet.';return}
@@ -380,8 +549,8 @@ $('#rf').addEventListener('submit',async e=>{
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY){listEl.innerHTML='<div class="empty" style="grid-column:1/-1">The directory is not connected yet.</div>'}
 else{
   sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
-  sb.auth.getSession().then(({data})=>{authUI(data.session);load()});
-  sb.auth.onAuthStateChange((ev,session)=>{const was=uid;authUI(session);if(uid!==was)load();if(ev==='SIGNED_IN'&&uid&&!was){$('#ast').textContent='You are signed in. Fill in your listing and save.';setTimeout(()=>document.getElementById('join').scrollIntoView(),300)}});
+  sb.auth.getSession().then(async({data})=>{authUI(data.session);await loadHeard();load()});
+  sb.auth.onAuthStateChange((ev,session)=>{const was=uid;authUI(session);if(uid!==was)load();if(ev==='SIGNED_IN'&&uid&&!was){$('#ast').textContent='You are signed in. Fill in your profile and save.';setTimeout(()=>document.getElementById('join').scrollIntoView(),300)}});
 }
 }
 </script>
