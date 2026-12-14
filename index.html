@@ -178,13 +178,19 @@ footer b{color:#fff}
 <section class="band tintb" id="join"><div class="wrap split">
   <div>
     <h2>List your node</h2>
-    <p class="lead">One listing per person. Sign in with your email, then edit or remove your listing any time.</p>
+    <p class="lead">One listing per person. Create an account or sign in, then edit or remove your listing any time.</p>
     <div id="authbox" class="f" style="margin-bottom:16px">
       <div id="signedout">
-        <label>Your email<input id="a_email" type="email" placeholder="you@example.com" autocomplete="email"><small>We'll email you a sign-in link. No password needed. Your email is never shown on the site.</small></label>
-        <div class="btns"><button class="btn b" type="button" id="a_send">Email me a sign-in link</button></div>
+        <label>Your email<input id="a_email" type="email" placeholder="you@example.com" autocomplete="email"><small>Your email is never shown on the site.</small></label>
+        <label>Password<input id="a_pw" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
+        <div class="btns"><button class="btn b" type="button" id="a_in">Sign in</button><button class="btn g" type="button" id="a_up">Create account</button></div>
+        <p class="note" style="margin:10px 0 0">Forgot your password, or signed up before passwords? <a href="#" id="a_send">Email me a sign-in link</a> instead, then set a password once you're in.</p>
       </div>
-      <div id="signedin" hidden><b>Signed in</b> <span id="a_who" class="note"></span> <button class="btn g" type="button" id="a_out">Sign out</button></div>
+      <div id="signedin" hidden><b>Signed in</b> <span id="a_who" class="note"></span> <button class="btn g" type="button" id="a_out">Sign out</button>
+        <details style="margin-top:10px"><summary style="cursor:pointer">Set or change your password</summary>
+          <div class="btns" style="margin-top:8px;align-items:center"><input id="a_newpw" type="password" minlength="8" autocomplete="new-password" placeholder="New password (8+ characters)" style="flex:1;min-width:200px"><button class="btn b" type="button" id="a_setpw">Save password</button></div>
+        </details>
+      </div>
       <div class="status" id="ast" role="status"></div>
     </div>
     <form class="f" id="jf">
@@ -309,12 +315,35 @@ function authUI(session){
   $('#a_who').textContent=uid?'as '+(session.user.email||''):'';
 }
 
-$('#a_send').addEventListener('click',async()=>{
-  const st=$('#ast'),email=$('#a_email').value.trim();if(!sb)return;
-  if(!/^\S+@\S+\.\S+$/.test(email)){st.textContent='Enter your email address.';return}
+const SPAM=' Don\'t see it in a minute? Check your spam folder and mark it "Not spam" so future emails come straight in.';
+const creds=()=>{const email=$('#a_email').value.trim(),password=$('#a_pw').value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){$('#ast').textContent='Enter your email address.';return null}
+  if(password.length<8){$('#ast').textContent='Passwords need at least 8 characters.';return null}
+  return {email,password}};
+$('#a_in').addEventListener('click',async()=>{
+  const st=$('#ast'),c=creds();if(!c||!sb)return;st.textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword(c);
+  if(error)st.textContent=/confirm/i.test(error.message)?'Confirm your email first. Check your inbox for the link we sent.'+SPAM:'That email and password didn\'t match. New here? Tap Create account. Signed up before passwords? Use the email link below.';
+});
+$('#a_up').addEventListener('click',async()=>{
+  const st=$('#ast'),c=creds();if(!c||!sb)return;st.textContent='Creating your account…';
+  const {data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error){st.textContent=/registered|exists/i.test(error.message)?'That email already has an account. Tap Sign in, or use the email link below if you never set a password.':'Could not create the account. Try again in a few minutes.';return}
+  if(data?.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){st.textContent='That email already has an account. Tap Sign in, or use the email link below if you never set a password.';return}
+  st.textContent=data?.session?'Account created. You are signed in.':'Almost done! We emailed you a link to confirm your account.'+SPAM;
+});
+$('#a_send').addEventListener('click',async e=>{
+  e.preventDefault();const st=$('#ast'),email=$('#a_email').value.trim();if(!sb)return;
+  if(!/^\S+@\S+\.\S+$/.test(email)){st.textContent='Enter your email address first.';$('#a_email').focus();return}
   st.textContent='Sending…';
   const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-  st.textContent=error?'Could not send the link. Try again in a few minutes.':'Check your email for a sign-in link. Open it on this device.';
+  st.textContent=error?'Could not send the link. Try again in a few minutes.':'Check your email for a sign-in link and open it on this device.'+SPAM;
+});
+$('#a_setpw').addEventListener('click',async()=>{
+  const st=$('#ast'),pw=$('#a_newpw').value;if(!sb)return;
+  if(pw.length<8){st.textContent='Passwords need at least 8 characters.';return}
+  st.textContent='Saving…';const {error}=await sb.auth.updateUser({password:pw});
+  if(error)st.textContent='Could not save the password. Try a different one.';else{st.textContent='Password saved. Next time you can sign in with it.';$('#a_newpw').value=''}
 });
 $('#a_out').addEventListener('click',async()=>{if(sb){await sb.auth.signOut();$('#jf').reset();$('#del').hidden=true;$('#save').textContent='Save listing'}});
 
