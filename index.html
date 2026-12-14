@@ -119,7 +119,13 @@ footer b{color:#fff}
 .av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#eef1ff;border:2px solid #fff;flex:none}
 .qsl .topl{display:flex;align-items:center;gap:10px}
 .qsl .ln a{color:inherit;text-decoration:none}.qsl .ln a:hover{color:var(--blue2);text-decoration:underline}
-body.viewing>header,body.viewing>section:not(#profile){display:none}
+body.viewing>header,body.viewing>section:not(#profile):not(#chview){display:none}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.mgrid>div{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.mgrid .av{width:40px;height:40px;border-color:var(--line)}
+.mgrid small{display:block;color:var(--soft)}
+.mgrid>div>span{flex:1}
+.chcard .cnt{color:var(--soft);font-size:14px}
 .phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:26px}
 .pav{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#eef1ff;border:4px solid var(--blue)}
 .phead h2{margin:0 0 4px}
@@ -187,15 +193,20 @@ body.viewing>header,body.viewing>section:not(#profile){display:none}
 <section class="band" id="chapters"><div class="wrap">
   <h2>Chapters</h2>
   <p class="lead">NodeBook is the directory. Chapters are the local crews who build the mesh where they live, help people set up, and put nodes on the hilltops.</p>
-  <div class="chgrid">
-    <a class="chcard" href="https://tricountymesh.com"><span class="tag">Chapter 1</span><b>Tri-County Mesh</b><span>Delaware, Chenango and Otsego counties, New York. Coverage board, device setup and solar node installs.</span><span class="go">Visit Tri-County Mesh</span></a>
-    <a class="chcard open" href="#setup"><b>Start a chapter</b><span>Want to build the mesh in your county? We'll help you get your chapter page and directory going.</span><span class="go">Tell us about your area</span></a>
+  <div class="chgrid" id="chlist">
+    <a class="chcard" href="#chapter/tri-county"><span class="tag">Chapter 1</span><b>Tri-County Mesh</b><span>Delaware, Chenango and Otsego counties, New York.</span><span class="go">Open chapter</span></a>
+    <a class="chcard open" href="#setup"><b>Start a chapter</b><span>Build the mesh where you live. Make a chapter page in a minute, invite your neighbors, and grow your local crew.</span><span class="go">Start one</span></a>
   </div>
 </div></section>
 
 <section class="band" id="profile" hidden><div class="wrap">
   <p style="margin:0 0 18px"><a href="#directory">&larr; Back to the directory</a></p>
   <div id="p_body"><div class="empty">Loading…</div></div>
+</div></section>
+
+<section class="band" id="chview" hidden><div class="wrap">
+  <p style="margin:0 0 18px"><a href="#chapters">&larr; All chapters</a></p>
+  <div id="cv_body"><div class="empty">Loading…</div></div>
 </div></section>
 
 <section class="band" id="directory"><div class="wrap">
@@ -254,7 +265,7 @@ body.viewing>header,body.viewing>section:not(#profile){display:none}
       <label>How you connect<select id="f_cx"><option value="rf">Off-grid (RF only)</option><option value="mqtt">MQTT (internet-linked)</option><option value="both">Both: radio plus MQTT gateway</option></select><small>Off-grid means radio only, no internet</small></label>
       <div class="row2">
         <label id="otherwrap">Town and state<input id="f_area" placeholder="Sidney, NY"><small>Town only. Never your street address</small></label>
-        <label>Chapter<select id="f_town"></select><small>Optional</small></label>
+        <label hidden>Chapter<select id="f_town"></select></label><p class="note" style="margin:0;align-self:end">Join chapters from the <a href="#chapters">Chapters</a> page.</p>
       </div>
       <label>About me<textarea id="f_bio" rows="5" maxlength="1000" placeholder="How you got into mesh, what you run, where you like to take your radio…"></textarea></label>
       <details><summary style="cursor:pointer;font-weight:600">Links (optional)</summary>
@@ -311,17 +322,29 @@ body.viewing>header,body.viewing>section:not(#profile){display:none}
 <section class="band" id="setup"><div class="wrap split">
   <div>
     <h2>Start a chapter</h2>
-    <p class="lead">Chapters run their own local group and services. NodeBook gives them a home: a chapter page, a spot in the directory, and a coverage board for their towns.</p>
-    <p class="note">Looking for setup help in upstate New York? <a href="https://tricountymesh.com">Tri-County Mesh</a> handles that.</p>
+    <p class="lead">Chapters are local crews inside NodeBook, like groups. Yours gets its own page with members, a board, and a link to share. You'll be its leader.</p>
+    <form class="f" id="cf">
+      <div class="row2"><label>Chapter name<input id="cf_name" maxlength="60" required placeholder="Ohio Valley Mesh"></label><label>Link name<input id="cf_slug" maxlength="40" required pattern="[a-z0-9-]{3,40}" placeholder="ohio-valley" autocapitalize="none"><small>getnodebook.com/#chapter/<b id="cf_prev">…</b></small></label></div>
+      <label>Area<input id="cf_area" maxlength="80" placeholder="Counties or towns, and state"></label>
+      <label>About the chapter<textarea id="cf_desc" rows="3" maxlength="1000" placeholder="Who you are, where you're building, how people can help."></textarea></label>
+      <label>Website<input id="cf_web" type="url" placeholder="https:// (optional)"></label>
+      <div class="btns"><button class="btn o" type="submit">Create chapter</button></div>
+      <div class="status" id="cfst" role="status"></div>
+      <p class="note" style="margin:0">You need a NodeBook profile first. <a href="#join">Make one here.</a></p>
+    </form>
   </div>
+  <div>
+    <h2 style="font-size:26px">Questions first?</h2>
+    <p class="lead">Not ready to start one, or think there's already a group near you? Send us a note.</p>
   <form class="f" id="rf">
     <div class="row2"><label>Your name or handle<input id="r_name" required></label><label>Area<input id="r_town" placeholder="County and state"></label></div>
     <label>Best way to reach you<input id="r_contact" required placeholder="Phone or email"></label>
     <label>About your area<select id="r_need"><option>I want to start a chapter</option><option>There's already a group here</option><option>Just curious</option></select></label>
     <label>Anything else<textarea id="r_msg" rows="3" maxlength="600"></textarea></label>
-    <div class="btns"><button class="btn o" type="submit">Send</button></div>
+    <div class="btns"><button class="btn g" type="submit">Send</button></div>
     <div class="status" id="rst" role="status"></div>
   </form>
+  </div>
 </div></section>
 
 <footer class="band"><div class="wrap">
@@ -336,7 +359,7 @@ body.viewing>header,body.viewing>section:not(#profile){display:none}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=window.NB_CONFIG||{};
-let badges=new Map(),nodes=[],sb=null,uid=null,heard=new Map(),photoBlob=null,removePhoto=false,myRow=null;
+let chapters=[],memberships=[],badges=new Map(),nodes=[],sb=null,uid=null,heard=new Map(),photoBlob=null,removePhoto=false,myRow=null;
 const LOGO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" fill="#eef1ff"/><g transform="translate(4 3.5) scale(.72)"><circle cx="6" cy="20" r="4" fill="#1d3bd6"/><circle cx="22" cy="20" r="4" fill="#1d3bd6"/><circle cx="14" cy="7" r="4" fill="#ff5a1f"/><path d="M6 20L14 7L22 20Z" fill="none" stroke="#1d3bd6" stroke-width="2"/></g></svg>');
 const avatar=u=>/^https:\/\//.test(u||'')?u:LOGO;
 const LINKS=[['tiktok','TikTok',h=>'https://www.tiktok.com/@'+h],['instagram','Instagram',h=>'https://www.instagram.com/'+h],['youtube','YouTube',h=>'https://www.youtube.com/@'+h],['discord','Discord',null]];
@@ -370,7 +393,7 @@ function card(n){
   const nm=n.handle?`<a href="#@${esc(n.handle)}">${esc(n.long)}</a>`:esc(n.long);
   return `<article class="qsl"><div class="top"><span class="topl"><img class="av" src="${esc(avatar(n.avatar))}" alt="" loading="lazy"><span class="sn">${esc(n.short||'????')}</span></span><span class="id">${esc(n.nodeId||'')}</span></div>
   <div class="body"><div class="ln">${nm}</div>${n.handle?`<div class="note">@${esc(n.handle)}${n.callsign?' · '+esc(n.callsign):''}</div>`:''}<div class="tags">${badgeTag(n._id)}${n.role?`<span class="tag">${esc(n.role)}</span>`:''}${cxBadge(n.cx)}</div>
-  <dl>${n.hw?`<dt>Hardware</dt><dd>${esc(n.hw)}</dd>`:''}${n.area?`<dt>Area</dt><dd>${esc(n.area)}</dd>`:''}${n.chapter?`<dt>Chapter</dt><dd>${esc(n.chapter)}</dd>`:''}</dl>
+  <dl>${n.hw?`<dt>Hardware</dt><dd>${esc(n.hw)}</dd>`:''}${n.area?`<dt>Area</dt><dd>${esc(n.area)}</dd>`:''}${chapLinks(n._id)?`<dt>Chapters</dt><dd>${chapLinks(n._id)}</dd>`:''}</dl>
   ${n.bio?`<p class="bio">${esc(n.bio.length>160?n.bio.slice(0,157)+'…':n.bio)}</p>`:''}${n.handle?`<a href="#@${esc(n.handle)}">View profile</a>`:link}</div></article>`;
 }
 function render(){
@@ -475,7 +498,7 @@ async function showProfile(h){
   const canPost=uid&&(me||rel?.status==='accepted');
   const today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
   box.innerHTML=`<div class="phead"><img class="pav" src="${esc(avatar(n.avatar))}" alt="">
-    <div><h2>${esc(n.long)}</h2><div class="note">@${esc(n.handle)}${n.callsign?' · '+esc(n.callsign):''}${n.area?' · '+esc(n.area):''}${n.chapter?' · '+esc(n.chapter):''}</div>
+    <div><h2>${esc(n.long)}</h2><div class="note">@${esc(n.handle)}${n.callsign?' · '+esc(n.callsign):''}${n.area?' · '+esc(n.area):''}${chapLinks(n._id)?' · '+chapLinks(n._id):''}</div>
     <div class="tags" style="margin-top:8px">${cxBadge(n.cx)}<span class="tag">${cnt||0} friend${cnt===1?'':'s'}</span><span class="tag" style="background:var(--blue)">${contacts.length} confirmed contact${contacts.length===1?'':'s'}</span></div></div>
     <div id="p_act">${act}<div class="status" id="pst" role="status"></div></div></div>
     ${b.length?`<div class="tags" style="margin:-6px 0 26px">${b.join('')}</div>`:''}
@@ -496,16 +519,83 @@ async function showProfile(h){
         ${uid&&(uid===w.author||me)?` <button class="btn g" style="min-height:30px;padding:0 10px;font-size:13px" type="button" data-wdel="${w.id}">Delete</button>`:''}<p>${esc(w.body)}</p></div></div>`).join(''):'<span class="note">No posts yet.</span>'}
     </div>`;
 }
+const chapLinks=id=>memberships.filter(m=>m.member===id).map(m=>{const c=chapters.find(x=>x.id===m.chapter_id);return c?`<a href="#chapter/${esc(c.slug)}">${esc(c.name)}</a>${m.role==='leader'?' (leader)':''}`:''}).filter(Boolean).join(', ');
+async function loadChapters(){
+  const [{data:cs},{data:ms}]=await Promise.all([sb.from('nodebook_chapters').select('*').order('created_at'),sb.from('nodebook_chapter_members').select('chapter_id,member,role')]);
+  chapters=cs||[];memberships=ms||[];
+  $('#chlist').innerHTML=chapters.map((c,i)=>{const n=memberships.filter(m=>m.chapter_id===c.id).length;
+    return `<a class="chcard" href="#chapter/${esc(c.slug)}"><span class="tag">Chapter ${i+1}</span><b>${esc(c.name)}</b><span>${esc(c.area||'')}</span><span class="cnt">${n} member${n===1?'':'s'}</span><span class="go">Open chapter</span></a>`}).join('')+
+    `<a class="chcard open" href="#setup"><b>Start a chapter</b><span>Build the mesh where you live. Make a chapter page in a minute, invite your neighbors, and grow your local crew.</span><span class="go">Start one</span></a>`;
+}
+async function showChapter(slug){
+  const box=$('#cv_body');box.innerHTML='<div class="empty">Loading…</div>';window.scrollTo(0,0);
+  if(!chapters.length)await loadChapters();
+  const c=chapters.find(x=>x.slug===slug);
+  if(!c){box.innerHTML='<div class="empty">That chapter wasn\'t found. <a href="#chapters">See all chapters</a></div>';return}
+  const [{data:ro},{data:feed}]=await Promise.all([sb.rpc('nodebook_chapter_roster',{c:c.id}),sb.rpc('nodebook_chapter_feed',{c:c.id})]);
+  const roster=ro||[],posts=feed||[],shown=roster.filter(m=>m.handle),hidden=roster.length-shown.length;
+  const mine=uid&&roster.find(m=>m.member===uid),lead=mine?.role==='leader';
+  const leaders=shown.filter(m=>m.role==='leader');
+  let act='';
+  if(!uid)act=`<a class="btn b" href="#join">Sign in to join</a>`;
+  else if(!myRow?.handle)act=`<a class="btn b" href="#join">Make your profile to join</a>`;
+  else if(lead)act=`<span class="vis">⭐ You lead this chapter</span>`;
+  else if(mine)act=`<span class="vis">✓ Member</span> <button class="btn g" type="button" data-cleave="${c.id}">Leave</button>`;
+  else act=`<button class="btn o" type="button" data-cjoin="${c.id}">Join chapter</button>`;
+  box.innerHTML=`<div class="phead" style="grid-template-columns:minmax(0,1fr) auto"><div><span class="tag">Chapter</span><h2 style="margin-top:8px">${esc(c.name)}</h2>
+      <div class="note">${esc(c.area||'')}${leaders.length?' · Led by '+leaders.map(m=>`<a href="#@${esc(m.handle)}">${esc(m.long_name)}</a>`).join(', '):''}</div>
+      <div class="tags" style="margin-top:8px"><span class="tag" style="background:var(--blue)">${roster.length} member${roster.length===1?'':'s'}</span>${/^https:\/\//.test(c.website||'')?`<a class="tag" style="text-decoration:none;background:#0f7a4a" href="${esc(c.website)}" target="_blank" rel="noopener">🌐 Chapter website</a>`:''}</div></div>
+    <div>${act}<div class="status" id="cvst" role="status"></div></div></div>
+    ${c.description?`<p class="pbio" style="max-width:46em">${esc(c.description)}</p>`:''}
+    ${lead?`<details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:600">✏️ Edit chapter</summary><div class="mini" style="margin-top:12px">
+      <label>Name<input id="ce_name" maxlength="60" value="${esc(c.name)}"></label><label>Area<input id="ce_area" maxlength="80" value="${esc(c.area||'')}"></label>
+      <label>About<textarea id="ce_desc" rows="3" maxlength="1000">${esc(c.description||'')}</textarea></label><label>Website<input id="ce_web" value="${esc(c.website||'')}" placeholder="https://"></label>
+      <div class="btns"><button class="btn b" type="button" data-cedit="${c.id}">Save changes</button></div></div></details>`:''}
+    <div class="psec"><h3>👥 Members (${roster.length})</h3>
+      ${shown.length?`<div class="mgrid">${shown.map(m=>`<div><img class="av" src="${esc(avatar(m.avatar_url))}" alt=""><span><a href="#@${esc(m.handle)}"><b>${esc(m.long_name||m.handle)}</b></a>${m.role==='leader'?' ⭐':''}<small>${esc([m.short_name,m.area].filter(Boolean).join(' · '))}</small></span>${lead&&m.member!==uid?`<button class="btn g" style="min-height:30px;padding:0 10px;font-size:13px;margin-left:auto" type="button" data-ckick="${c.id}|${m.member}">Remove</button>`:''}</div>`).join('')}</div>`:'<span class="note">No members yet.</span>'}
+      ${hidden?`<p class="note">+ ${hidden} member${hidden===1?'':'s'} with a private profile</p>`:''}
+    </div>
+    <div class="psec"><h3>📌 Chapter board (${posts.length})</h3>
+      ${mine?`<div class="mini" style="margin-bottom:10px"><textarea id="cb_body" rows="2" maxlength="1000" placeholder="Share an update with the chapter: new node up, meetup, coverage test…"></textarea><div class="btns"><button class="btn b" type="button" data-cpost="${c.id}">Post</button></div></div>`
+        :`<p class="note">${uid?'Join the chapter to post on the board.':'<a href="#join">Sign in</a> and join to post on the board.'}</p>`}
+      ${posts.length?posts.map(w=>`<div class="post"><img class="av" src="${esc(avatar(w.avatar_url))}" alt=""><div>${w.handle?`<a href="#@${esc(w.handle)}"><b>${esc(w.long_name)}</b></a>`:`<b>${esc(w.long_name)}</b>`} <span class="note">· ${esc(ago(Date.parse(w.created_at)))}</span>
+        ${uid&&(uid===w.author||lead)?` <button class="btn g" style="min-height:30px;padding:0 10px;font-size:13px" type="button" data-cpdel="${w.id}">Delete</button>`:''}<p>${esc(w.body)}</p></div></div>`).join(''):'<span class="note">No posts yet.</span>'}
+    </div>
+    <p class="note" style="margin-top:26px">Share this chapter: <b>getnodebook.com/#chapter/${esc(c.slug)}</b></p>`;
+}
+const slugify=v=>String(v).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+let slugTouched=false;
+$('#cf_name').addEventListener('input',()=>{if(!slugTouched){$('#cf_slug').value=slugify($('#cf_name').value)}$('#cf_prev').textContent=$('#cf_slug').value||'…'});
+$('#cf_slug').addEventListener('input',()=>{slugTouched=true;$('#cf_slug').value=$('#cf_slug').value.toLowerCase();$('#cf_prev').textContent=$('#cf_slug').value||'…'});
+$('#cf').addEventListener('submit',async e=>{e.preventDefault();const st=$('#cfst');
+  if(!sb)return;if(!uid){st.innerHTML='Sign in first. <a href="#join">Sign in</a>';return}
+  st.textContent='Creating…';
+  const {data,error}=await sb.rpc('nodebook_create_chapter',{p_slug:$('#cf_slug').value,p_name:$('#cf_name').value,p_area:$('#cf_area').value,p_description:$('#cf_desc').value,p_website:$('#cf_web').value});
+  if(error){st.textContent='Could not create it: '+(error.message||'try again.');return}
+  if(String(data).startsWith('ok:')){st.textContent='Chapter created! 🎉';$('#cf').reset();slugTouched=false;await loadChapters();location.hash='#chapter/'+String(data).slice(3);return}
+  st.textContent={signin:'Sign in first.',profile:'Make your NodeBook profile first (with a username), then come back.',badslug:'Link name: 3 to 40 lowercase letters, numbers or dashes.',badname:'Give the chapter a name.',taken:'That link name is taken. Try another.',limit:'You can lead up to 3 chapters.'}[data]||'Could not create it.';
+});
 function route(){
-  const m=decodeURIComponent(location.hash||'').match(/^#@([A-Za-z0-9_]{3,20})$/);
-  document.body.classList.toggle('viewing',!!m);$('#profile').hidden=!m;
+  const hsh=decodeURIComponent(location.hash||''),m=hsh.match(/^#@([A-Za-z0-9_]{3,20})$/),ch=hsh.match(/^#chapter\/([a-z0-9-]{3,40})$/);
+  document.body.classList.toggle('viewing',!!(m||ch));$('#profile').hidden=!m;$('#chview').hidden=!ch;
   if(m&&sb)showProfile(m[1].toLowerCase());
+  if(ch&&sb)showChapter(ch[1]);
 }
 window.addEventListener('hashchange',route);
 
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('[data-facc],[data-fdel],[data-padd],[data-rdel],[data-clog],[data-wpost],[data-wdel],[data-cconf],[data-cdel]');if(!b||!sb||!uid)return;
+  const b=e.target.closest('[data-facc],[data-fdel],[data-padd],[data-rdel],[data-clog],[data-wpost],[data-wdel],[data-cconf],[data-cdel],[data-cjoin],[data-cleave],[data-cpost],[data-cpdel],[data-cedit],[data-ckick]');if(!b||!sb||!uid)return;
   b.disabled=true;const st=$('#pst')||$('#fst');
+  const cs=$('#cvst'),d=b.dataset;
+  if(d.cjoin||d.cleave||d.cpost||d.cpdel||d.cedit||d.ckick){let err=null;
+    if(d.cjoin)({error:err}=await sb.from('nodebook_chapter_members').insert({chapter_id:+d.cjoin,member:uid}));
+    else if(d.cleave)({error:err}=await sb.from('nodebook_chapter_members').delete().eq('chapter_id',+d.cleave).eq('member',uid));
+    else if(d.ckick){const[c,m]=d.ckick.split('|');({error:err}=await sb.from('nodebook_chapter_members').delete().eq('chapter_id',+c).eq('member',m))}
+    else if(d.cpost){const body=($('#cb_body')?.value||'').trim();if(!body){b.disabled=false;return}({error:err}=await sb.from('nodebook_chapter_posts').insert({chapter_id:+d.cpost,author:uid,body:body.slice(0,1000)}))}
+    else if(d.cpdel)({error:err}=await sb.from('nodebook_chapter_posts').delete().eq('id',+d.cpdel));
+    else if(d.cedit){const w=$('#ce_web').value.trim();({error:err}=await sb.from('nodebook_chapters').update({name:$('#ce_name').value.trim().slice(0,60),area:$('#ce_area').value.trim().slice(0,80),description:$('#ce_desc').value.trim().slice(0,1000),website:/^https:\/\//.test(w)?w.slice(0,300):''}).eq('id',+d.cedit))}
+    if(err){if(cs)cs.textContent='Something went wrong: '+(err.message||'try again.');b.disabled=false;return}
+    await loadChapters();route();render();return}
   if(b.dataset.facc){await acceptFrom(b.dataset.facc)}
   else if(b.dataset.fdel){await unfriend(b.dataset.fdel)}
   else if(b.dataset.padd){if(st)st.textContent=await requestFriend(b.dataset.padd)}
@@ -614,7 +704,7 @@ $('#rf').addEventListener('submit',async e=>{
 if(!window.supabase||!C.SUPABASE_URL||!C.SUPABASE_KEY){listEl.innerHTML='<div class="empty" style="grid-column:1/-1">The directory is not connected yet.</div>'}
 else{
   sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY);
-  sb.auth.getSession().then(async({data})=>{authUI(data.session);await loadHeard();load()});
+  sb.auth.getSession().then(async({data})=>{authUI(data.session);await loadHeard();await loadChapters();load()});
   sb.auth.onAuthStateChange((ev,session)=>{const was=uid;authUI(session);if(uid!==was)load();if(ev==='SIGNED_IN'&&uid&&!was){$('#ast').textContent='You are signed in. Fill in your profile and save.';setTimeout(()=>document.getElementById('join').scrollIntoView(),300)}});
 }
 }
